@@ -12,7 +12,8 @@ defined('DIAS_HISTORIAL') || define('DIAS_HISTORIAL', 365);
 date_default_timezone_set(ZONA_HORARIA);
 
 const GUARD = "<?php http_response_code(403); exit; ?>\n";
-const COLECCIONES = ['tareas', 'paseos', 'semanas', 'config'];
+const COLECCIONES = ['tareas', 'paseos', 'semanas', 'config', 'diario'];
+const SOLO_ADMIN = ['diario'];   // colecciones que Miguel no puede ni leer ni escribir
 const INTERNAS = ['subs', 'avisos', 'sesiones', 'creds', 'retos'];
 
 function b64u($s) { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
@@ -27,7 +28,7 @@ function leer_guardado($f) {
 
 function db_vacia() {
     return [
-        'tareas' => [], 'paseos' => [], 'semanas' => [], 'subs' => [], 'avisos' => [],
+        'tareas' => [], 'paseos' => [], 'semanas' => [], 'diario' => [], 'subs' => [], 'avisos' => [],
         'config' => ['perro' => [
             'manana'   => ['dias' => [1, 2, 3, 4, 5], 'hora' => '09:30', 'duracion' => 30],
             'mediodia' => ['horas' => ['3' => '14:30', '5' => '14:30'], 'duracion' => 30],

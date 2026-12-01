@@ -20,7 +20,10 @@ function pin_ok($pin) {
 }
 function salida($d, $rol) {
     $o = [];
-    foreach (COLECCIONES as $c) $o[$c] = empty($d[$c]) ? new stdClass() : $d[$c];
+    foreach (COLECCIONES as $c) {
+        if ($rol !== 'admin' && in_array($c, SOLO_ADMIN, true)) continue;   // el diario no se envía a Miguel
+        $o[$c] = empty($d[$c]) ? new stdClass() : $d[$c];
+    }
     $subs = 0;
     foreach ($d['subs'] as $s) if (($s['rol'] ?? '') === 'usuario') $subs++;
     $vapid = '';
@@ -163,6 +166,8 @@ if ($action === 'write') {
         if (!in_array($col, COLECCIONES, true) || !preg_match('/^[A-Za-z0-9_\-:.]{1,64}$/', $id) || !in_array($tipo, ['set', 'merge', 'update', 'delete'], true)) $fallo('Petición no válida');
         if (($col === 'config' || $col === 'semanas') && $rol !== 'admin') $fallo('Solo el administrador puede cambiar los paseos', 403);
         if ($col === 'config' && $id !== 'perro') $fallo('Petición no válida');
+        if (in_array($col, SOLO_ADMIN, true) && $rol !== 'admin') $fallo('Solo el administrador', 403);
+        if ($col === 'diario' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $id) || ($tipo !== 'delete' && !is_string($data['texto'] ?? null)))) $fallo('Petición no válida');
         if ($col === 'paseos' && !preg_match(RE_PASEO, $id)) $fallo('Petición no válida');
         if ($tipo !== 'delete' && (!is_array($data) || strlen(json_encode($data)) > 50000)) $fallo('Datos no válidos');
         if ($col === 'tareas' && $tipo === 'delete' && $rol !== 'admin' && (($d['tareas'][$id]['creadoPor'] ?? '') !== 'usuario'))

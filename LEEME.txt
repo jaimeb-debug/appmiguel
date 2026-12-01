@@ -63,6 +63,10 @@ QUÉ HACE CADA PERFIL
   · En el calendario puede cambiar, añadir o quitar paseos de una semana
     concreta, o volver al horario general.
   · Ve el Panel con todo el registro y puede corregir horas.
+  · Pestaña 📔 Diario (solo la ve el administrador; Miguel no puede leerlo):
+    calendario del mes; al tocar un día se escribe lo que ha pasado o se
+    dicta con el botón 🎤 (Chrome en Android, Safari en iPhone; necesita
+    internet). También sirve el micrófono del teclado del móvil.
 - Miguel (sin PIN):
   · Recibe un aviso 10 minutos antes de cada paseo.
   · En cada paseo pulsa "▶ Empezar" al salir y "■ Terminar" al volver

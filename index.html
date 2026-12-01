@@ -186,6 +186,21 @@ details summary::-webkit-details-marker{display:none}
 .notif{display:flex;gap:12px;align-items:center}
 .notif .e{font-size:28px}
 .notif .tx{flex:1;font-size:14.5px;line-height:1.4}
+/* diario */
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.mgrid .wh{text-align:center;font-size:12px;font-weight:900;color:var(--muted);padding:2px 0}
+.mgrid .md{aspect-ratio:1;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:900;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.mgrid .md i{width:7px;height:7px;border-radius:50%;background:var(--admin)}
+.mgrid .md.con{background:var(--admin-bg);border-color:var(--admin);color:var(--admin)}
+.mgrid .md.hoy{border:2px solid var(--ink)}
+.mgrid .md.fut{opacity:.55}
+.dentry{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.dentry b{display:block;font-size:13px;color:var(--admin);text-transform:capitalize}
+.dentry span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.4;white-space:pre-line}
+#fDiario textarea{min-height:40vh;resize:vertical;line-height:1.45;font-size:16px}
+.mic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;font-weight:900;font-size:16px;background:var(--admin-bg);color:var(--admin);margin-bottom:12px}
+.mic.on{background:var(--bad);color:#fff;animation:lat 1.2s ease-in-out infinite}
+@keyframes lat{50%{opacity:.75}}
 </style>
 </head>
 <body>
@@ -240,7 +255,7 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add
 
 /* ---------- estado ---------- */
 const S = {
-  tareas: [], paseos: {}, semanas: {}, cfg: null, meta: {},
+  tareas: [], paseos: {}, semanas: {}, diario: {}, cfg: null, meta: {}, mesOff: 0,
   isAdmin: false, view: 'usuario', tab: 'hoy', weekOff: 0, rango: 'semana',
   me: null, loaded: false, slow: false, error: null, avisos: null
 };
@@ -270,6 +285,7 @@ function aplicar(st){
   S.tareas = filas(st.tareas);
   S.paseos = st.paseos || {};
   S.semanas = st.semanas || {};
+  S.diario = st.diario || {};
   S.cfg = (st.config && st.config.perro) || {};
   S.meta = st.meta || {};
   S.loaded = true; S.slow = false; S.error = null;
@@ -288,7 +304,9 @@ const store = {
   delPaseo: id => escribir([{col:'paseos', id, op:'delete'}]),
   setConfig: v => escribir([{col:'config', id:'perro', op:'set', data:v}]),
   setSemana: (k,v) => escribir([{col:'semanas', id:k, op:'set', data:v}]),
-  delSemana: k => escribir([{col:'semanas', id:k, op:'delete'}])
+  delSemana: k => escribir([{col:'semanas', id:k, op:'delete'}]),
+  setDiario: (f,v) => escribir([{col:'diario', id:f, op:'set', data:v}]),
+  delDiario: f => escribir([{col:'diario', id:f, op:'delete'}])
 };
 async function guardar(fn, okMsg){
   try { await fn(); if (okMsg) toast(okMsg); return true; }
@@ -806,6 +824,8 @@ function renderChrome(){
 function renderNav(){
   const p = pendientesHoy();
   const tabs = [['hoy','🏠','Hoy',0],['perro','🐕','Perro',p.perro],['clase','📚','Clase',p.clase],['otras','✅','Otras',p.otras],['panel','📊','Panel',0]];
+  if (isAdminView()) tabs.push(['diario','📔','Diario',0]);
+  else if (S.tab === 'diario') S.tab = 'hoy';
   $('#nav').innerHTML = tabs.map(([k,e,n,c]) => `<button data-act="tab" data-t="${k}" class="${S.tab===k?'on':''}"><span class="e">${e}</span>${n}${c ? `<span class="dot">${c}</span>`:''}</button>`).join('');
   const fab = $('#fab'), canAdd = S.tab === 'clase' || S.tab === 'otras';
   fab.style.display = canAdd ? 'block' : 'none';
@@ -819,7 +839,7 @@ function render(){
   renderChrome(); renderNav(); renderBanner();
   const m = $('#main');
   if (!S.loaded){ m.innerHTML = `<div class="empty">Cargando…</div>`; return; }
-  m.innerHTML = ({hoy:vHoy, perro:vPerro, clase:() => vTareas('clase'), otras:() => vTareas('otras'), panel:vPanel}[S.tab])();
+  m.innerHTML = ({hoy:vHoy, perro:vPerro, clase:() => vTareas('clase'), otras:() => vTareas('otras'), panel:vPanel, diario:vDiario}[S.tab])();
   cargarFotos(m);
 }
 function bloque(titulo, items, html){ return items.length ? `<h3>${titulo} <span class="n">${items.length}</span></h3><div class="list">${items.map(html).join('')}</div>` : ''; }
@@ -1039,14 +1059,101 @@ function descargarCSV(){
   document.body.appendChild(a); a.click(); a.remove();
 }
 
+/* --- DIARIO DE MIGUEL (solo administrador) --- */
+function vDiario(){
+  const hoyD = new Date(), hoy = ymd(hoyD);
+  const ini = new Date(hoyD.getFullYear(), hoyD.getMonth() + S.mesOff, 1);
+  const nDias = new Date(ini.getFullYear(), ini.getMonth() + 1, 0).getDate();
+  const hueco = (ini.getDay() + 6) % 7;                       // la semana empieza en lunes
+  const pref = ymd(ini).slice(0, 8);
+  const tiene = f => !!(S.diario[f] && (S.diario[f].texto || '').trim());
+  const delMes = Object.keys(S.diario).filter(f => f.startsWith(pref) && tiene(f)).sort().reverse();
+  const n = delMes.length;
+  let h = `<h2>📔 Diario de Miguel</h2><p class="sub">Toca un día para escribir o dictar lo que ha pasado.</p>
+    <div class="wnav"><button data-act="mes" data-d="-1" aria-label="Mes anterior">‹</button>
+      <div><b style="text-transform:capitalize">${MESES_L[ini.getMonth()]} ${ini.getFullYear()}</b><small>${n ? `${n} día${n>1?'s':''} escrito${n>1?'s':''}` : 'Sin entradas'}${S.mesOff ? ' · <a href="#" data-act="mes" data-d="0" style="color:var(--admin)">ir a hoy</a>' : ''}</small></div>
+      <button data-act="mes" data-d="1" aria-label="Mes siguiente">›</button></div>
+    <div class="mgrid">${ORDEN_DIAS.map(d => `<div class="wh">${DI[d]}</div>`).join('')}${'<div></div>'.repeat(hueco)}`;
+  for (let i = 1; i <= nDias; i++){
+    const f = pref + pad(i), con = tiene(f);
+    h += `<button class="md ${con?'con':''} ${f===hoy?'hoy':''} ${f>hoy?'fut':''}" data-act="diadia" data-f="${f}" aria-label="${i} de ${MESES_L[ini.getMonth()]}${con?' (escrito)':''}">${i}${con ? '<i></i>' : ''}</button>`;
+  }
+  h += `</div>`;
+  if (S.mesOff === 0 && !tiene(hoy)) h += `<button class="btn" style="margin-top:14px;background:var(--admin);color:#fff" data-act="diadia" data-f="${hoy}">✏️ Escribir el día de hoy</button>`;
+  if (n){
+    h += `<h3>Entradas del mes <span class="n">${n}</span></h3><div class="list">`;
+    delMes.forEach(f => { const d = parseYmd(f); h += `<button class="dentry" data-act="diadia" data-f="${f}"><b>${DLARGO[d.getDay()]} ${d.getDate()}</b><span>${esc(S.diario[f].texto)}</span></button>`; });
+    h += `</div>`;
+  }
+  return h;
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function abrirDiario(f){
+  const d = parseYmd(f), e = S.diario[f] || {};
+  openSheet(`<h4>📔 ${DLARGO[d.getDay()][0].toUpperCase()+DLARGO[d.getDay()].slice(1)} ${d.getDate()} de ${MESES_L[d.getMonth()]}</h4>
+    ${e.actualizado ? `<p class="info" style="margin-top:-8px">Guardado ${fechaBonita(ymd(new Date(e.actualizado))).toLowerCase()} a las ${horaDe(e.actualizado)}</p>` : ''}
+    <form id="fDiario" data-f="${f}">
+      ${SR ? `<button type="button" class="mic" data-act="dictar">🎤 Dictar por voz</button>` : ''}
+      <div class="field"><textarea name="texto" maxlength="20000" placeholder="¿Qué ha hecho Miguel hoy? ¿Cómo ha ido el día?">${esc(e.texto || '')}</textarea></div>
+      <p class="info" style="margin:-4px 0 12px">${SR ? 'Pulsa 🎤 y habla: el texto se añade al final. Vuelve a pulsar para parar. También puedes usar el micrófono del teclado.' : 'Para dictar, pulsa el micrófono 🎤 del teclado del móvil.'}</p>
+      <div class="row">${e.texto ? `<button type="button" class="btn sec" style="color:var(--bad)" data-act="diariodel" data-f="${f}">Borrar</button>` : ''}<button type="button" class="btn sec" data-act="close">Cancelar</button><button class="btn" type="submit">Guardar</button></div>
+    </form>`);
+}
+async function submitDiario(form){
+  pararDictado();
+  const f = form.dataset.f, texto = form.querySelector('[name=texto]').value.trim();
+  closeSheet();
+  if (!texto && !S.diario[f]) return;
+  await guardar(() => texto ? store.setDiario(f, {texto, actualizado:new Date().toISOString()}) : store.delDiario(f), texto ? 'Diario guardado 📔' : 'Entrada borrada');
+}
+/* Dictado: se reconoce frase a frase y se vuelve a arrancar solo mientras esté activo
+   (en modo continuo, Chrome de Android repite el texto). */
+let dictado = null;
+function dictar(btn){
+  if (dictado){ pararDictado(); return; }
+  const ta = $('#fDiario textarea'); if (!ta || !SR) return;
+  const d = dictado = {rec:null, base:ta.value, activo:true};
+  const sep = () => d.base && !/\s$/.test(d.base) ? ' ' : '';
+  const arrancarRec = () => {
+    const rec = d.rec = new SR();
+    rec.lang = 'es-ES'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    let fin = '', prov = '';
+    rec.onresult = ev => {
+      fin = ''; prov = '';
+      for (let i = 0; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t; else prov += t; }
+      ta.value = d.base + sep() + (fin + prov).trim();
+      ta.scrollTop = ta.scrollHeight;
+    };
+    rec.onerror = ev => {
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){ toast('No hay permiso para usar el micrófono'); pararDictado(); }
+      else if (ev.error === 'network'){ toast('El dictado necesita conexión a internet'); pararDictado(); }
+    };
+    rec.onend = () => {
+      const t = (fin || prov).trim();
+      if (t) d.base = d.base + sep() + t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? '' : '.');
+      if ($('#fDiario textarea') === ta) ta.value = d.base;
+      if (dictado === d && d.activo){ try { arrancarRec(); } catch { pararDictado(); } }
+    };
+    rec.start();
+  };
+  try { arrancarRec(); } catch { dictado = null; toast('No se pudo usar el micrófono'); return; }
+  btn.classList.add('on'); btn.textContent = '⏹ Parar dictado';
+}
+function pararDictado(){
+  const d = dictado; if (!d) return;
+  d.activo = false; dictado = null;
+  try { d.rec && d.rec.stop(); } catch {}
+  const b = $('#fDiario .mic'); if (b){ b.classList.remove('on'); b.textContent = '🎤 Dictar por voz'; }
+}
+
 /* ---------- hoja inferior ---------- */
-function openSheet(html){ $('#sheet').innerHTML = html; $('#scrim').classList.add('on'); }
-function closeSheet(){ $('#scrim').classList.remove('on'); $('#sheet').innerHTML = ''; }
+function openSheet(html){ pararDictado(); $('#sheet').innerHTML = html; $('#scrim').classList.add('on'); }
+function closeSheet(){ pararDictado(); $('#scrim').classList.remove('on'); $('#sheet').innerHTML = ''; }
 
 /* ---------- eventos ---------- */
 document.addEventListener('click', async e => {
   if (e.target.id === 'logout'){ if (S.me === 'usuario') pedirAdmin(); else salir(); return; }
-  if (e.target.id === 'scrim'){ closeSheet(); return; }
+  if (e.target.id === 'scrim'){ if (!$('#fDiario')) closeSheet(); return; }   // el diario solo se cierra con sus botones (no perder lo escrito)
   if (e.target.closest('#fab')){ abrirNueva($('#fab').dataset.tipo); return; }
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id;
@@ -1085,6 +1192,12 @@ document.addEventListener('click', async e => {
   else if (a === 'plandel'){ const k = b.dataset.k; const arr = planSemana(parseYmd(k)).paseos.map(p => ({...p})); arr.splice(i,1); closeSheet(); guardarSemana(k, arr); }
   else if (a === 'wreset'){ const k = b.dataset.k; await guardar(() => store.delSemana(k), 'Semana según el horario'); }
   else if (a === 'csv') descargarCSV();
+  else if (a === 'mes'){ e.preventDefault(); const d = +b.dataset.d; S.mesOff = d === 0 ? 0 : S.mesOff + d; render(); }
+  else if (a === 'diadia') abrirDiario(b.dataset.f);
+  else if (a === 'dictar') dictar(b);
+  else if (a === 'diariodel'){ const f = b.dataset.f, d = parseYmd(f); openSheet(`<h4>🗑 ¿Borrar la entrada del ${d.getDate()} de ${MESES_L[d.getMonth()]}?</h4><p class="info">No se puede deshacer.</p>
+      <div class="row" style="margin-top:14px"><button class="btn sec" data-act="diadia" data-f="${f}">Cancelar</button><button class="btn" style="background:var(--bad);color:#fff" data-act="diariodelok" data-f="${f}">Borrar</button></div>`); }
+  else if (a === 'diariodelok'){ closeSheet(); await guardar(() => store.delDiario(b.dataset.f), 'Entrada borrada'); }
   else if (a === 'copiarurl'){ try { await navigator.clipboard.writeText(b.dataset.url); toast('Enlace copiado'); } catch { toast(b.dataset.url); } }
 });
 document.addEventListener('change', e => {
@@ -1093,13 +1206,13 @@ document.addEventListener('change', e => {
   if (b){ const t = b.closest('form').querySelector(`[name=mdh${b.dataset.d}]`); t.disabled = !b.checked; }
 });
 document.addEventListener('submit', e => {
-  const f = e.target, fns = {fLogin:null, fNueva:submitNueva, fReg:submitRegistro, fPlan:submitPlan, fHorario:submitHorario};
+  const f = e.target, fns = {fLogin:null, fNueva:submitNueva, fReg:submitRegistro, fPlan:submitPlan, fHorario:submitHorario, fDiario:submitDiario};
   if (!(f.id in fns)) return;
   e.preventDefault();
   if (f.id === 'fLogin'){ const v = f.querySelector('[name=pin]').value.trim(); if (v) login(v); return; }
   fns[f.id](f);
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#fDiario')) closeSheet(); });
 // refresca contadores ("en curso", "toca ahora") sin escribir nada
 setInterval(() => { if (S.loaded && !$('#scrim').classList.contains('on')) render(); }, 30000);
 
