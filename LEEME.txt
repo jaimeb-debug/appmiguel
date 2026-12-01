@@ -1,0 +1,85 @@
+APP MIGUEL - INSTRUCCIONES DE INSTALACIÓN (versión 3)
+=====================================================
+
+Requisitos: hosting con PHP 7.4 o superior, con OpenSSL y cURL (lo normal),
+HTTPS activado (imprescindible para los avisos) y tareas programadas (cron).
+No necesita base de datos: los datos y las fotos se guardan en la carpeta "data".
+
+1. CONFIGURA config.php (ábrelo con un editor de texto)
+   - PIN_ADMIN: el PIN del administrador. CÁMBIALO (por defecto 1234).
+   - PIN_USUARIO: déjalo vacío ('') para que Miguel entre sin PIN.
+   - VAPID_SUBJECT: pon tu email, por ejemplo 'mailto:jaime@midominio.com'.
+     Google y Apple lo exigen para enviar los avisos.
+   - CRON_CLAVE: una clave larga inventada (solo si usas el cron por URL).
+   - AVISO_MINUTOS: antelación de los avisos (10 por defecto).
+
+2. SUBE LA CARPETA
+   Sube "app-miguel" completa, por ejemplo a public_html/app-miguel/
+   La app quedará en https://tudominio.com/app-miguel/
+   La carpeta "data" debe tener permiso de escritura (755; si falla, 775).
+
+3. PROGRAMA LOS AVISOS (cron)
+   En el panel del hosting (cPanel → "Trabajos de cron", Plesk → "Tareas
+   programadas"…) crea una tarea que se ejecute CADA MINUTO:
+       php /home/TU_USUARIO/public_html/app-miguel/cron.php
+   Si tu hosting solo permite llamar a una URL:
+       https://tudominio.com/app-miguel/cron.php?clave=TU_CRON_CLAVE
+   (Si el mínimo es cada 5 minutos, el aviso llegará entre 10 y 5 min antes.)
+
+4. INSTALAR EN EL MÓVIL DE MIGUEL
+   Mándale por WhatsApp este enlace (o usa el botón "Enviar por WhatsApp"
+   en la pestaña Hoy del administrador):
+       https://tudominio.com/app-miguel/instalar/
+   - Android: al abrirlo, botón "📲 Instalar la app" y listo. Si lo abre
+     dentro de WhatsApp, la página le pasa a Chrome.
+   - iPhone (iOS 16.4 o superior): Apple no permite instalar con un toque;
+     la página le muestra los 3 pasos (Safari → Compartir → "Añadir a
+     pantalla de inicio"). Después debe ABRIRLA DESDE ESE ICONO.
+   - En un ordenador, la página muestra un código QR para escanear.
+   Luego, dentro de la app, Miguel pulsa "Activar avisos" y acepta.
+   Desde el administrador, en "Hoy", "Probar" envía un aviso de prueba.
+
+   Si quieres que el enlace sea más corto (tudominio.com/instalar), sube el
+   contenido de la carpeta app-miguel directamente a public_html.
+
+ACCESO
+- Al abrir la app se entra como Miguel, sin PIN.
+- Para entrar como administrador: botón "🔑 Admin" (arriba a la derecha)
+  y el PIN de administrador. "Salir" vuelve al modo Miguel.
+- HUELLA (o cara en iPhone): al entrar como administrador en el móvil, la
+  app ofrece activarla. Desde entonces, "🔑 Admin" pide la huella en vez del
+  PIN, y el modo administrador se bloquea cada vez que se cierra la app.
+  Se puede quitar en la pestaña Hoy. Requiere HTTPS.
+- Si cambias PIN_ADMIN, se cierran las sesiones de administrador y hay que
+  volver a activar la huella.
+- Ojo: cualquiera que tenga la dirección puede entrar como Miguel. No la
+  compartas fuera de casa.
+
+QUÉ HACE CADA PERFIL
+- Administrador (PIN_ADMIN o huella):
+  · Pestaña Perro → "Generar / cambiar horario": paseo de mañana (por
+    defecto de lunes a viernes a las 9:30) y paseos de mediodía, eligiendo
+    días y hora de cada uno. Se aplica a todas las semanas.
+  · En el calendario puede cambiar, añadir o quitar paseos de una semana
+    concreta, o volver al horario general.
+  · Ve el Panel con todo el registro y puede corregir horas.
+- Miguel (sin PIN):
+  · Recibe un aviso 10 minutos antes de cada paseo.
+  · En cada paseo pulsa "▶ Empezar" al salir y "■ Terminar" al volver
+    (o apunta las horas a mano con ✎ si se le olvida).
+  · En los paseos de mediodía hace la foto con el botón 📷.
+  · Ve el Panel con sus paseos, duración, puntualidad y fotos.
+
+PANEL (pestaña 📊)
+- % de paseos hechos, duración media, puntualidad, fotos de mediodía.
+- Gráfico de minutos por día frente al mínimo.
+- Registro de cada paseo: hora prevista, inicio, fin, duración, foto.
+- Botón para descargarlo en Excel (CSV).
+
+COPIA DE SEGURIDAD
+Descarga de vez en cuando la carpeta "data" (db.php, vapid.php y fotos/).
+No borres vapid.php: si se pierde, hay que volver a activar los avisos.
+
+SEGURIDAD
+Los ficheros de "data" (datos y fotos) no se pueden abrir desde el
+navegador; las fotos solo se ven desde dentro de la app.

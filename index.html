@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Miguel</title>
+<meta name="theme-color" content="#e08a1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="App Miguel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ee; --card:#ffffff; --ink:#1f2328; --muted:#6b7078; --line:#e7e2d9;
+  --perro:#e08a1e; --perro-bg:#fdf1e1;
+  --clase:#2f6fdb; --clase-bg:#e6effc;
+  --otras:#1f9d6b; --otras-bg:#e1f5ec;
+  --bad:#d64545; --bad-bg:#fbe7e7;
+  --ok:#1f9d6b;
+  --admin:#5b4bd1; --admin-bg:#ece9fb;
+  --r:18px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#15171a;--card:#1f2226;--ink:#eceef0;--muted:#9aa1a9;--line:#2e3238;
+    --perro-bg:#3a2a14;--clase-bg:#16263f;--otras-bg:#123026;--bad-bg:#3d1b1b;--admin-bg:#25213f;--shadow:none}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px 110px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;font-weight:900;margin:0;flex:1;letter-spacing:-.2px}
+.chip{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--admin-bg);color:var(--admin)}
+.chip.user{background:var(--otras-bg);color:var(--otras)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-weight:800;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--admin);color:#fff}
+.banner{border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px;background:var(--perro-bg)}
+.banner.err{background:var(--bad-bg)}
+h2{font-size:24px;font-weight:900;margin:6px 0 2px;letter-spacing:-.3px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 0 8px;font-weight:800;display:flex;align-items:center;gap:8px}
+h3 .n{background:var(--line);color:var(--ink);border-radius:99px;padding:1px 8px;font-size:12px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line);padding:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.stat .e{font-size:22px}.stat .v{font-size:24px;font-weight:900}.stat .l{font-size:12.5px;font-weight:700;opacity:.85}
+.s-perro{background:var(--perro-bg);color:var(--perro)}
+.s-clase{background:var(--clase-bg);color:var(--clase)}
+.s-otras{background:var(--otras-bg);color:var(--otras)}
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .4s}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+.item .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none}
+.item .tx{flex:1;min-width:0}
+.item .t{font-weight:800;line-height:1.25;word-wrap:break-word}
+.item .m{font-size:13px;color:var(--muted);margin-top:2px}
+.item.done .t{text-decoration:line-through;opacity:.55}
+.item.late{border-color:var(--bad)}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:4px}
+.tag.late{background:var(--bad-bg);color:var(--bad)}
+.tag.now{background:var(--perro-bg);color:var(--perro)}
+.tag.ok{background:var(--otras-bg);color:var(--ok)}
+.check{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;flex:none;font-weight:900;color:#fff;font-size:17px}
+.check.on{background:var(--ok);border-color:var(--ok)}
+.bigbtn{padding:10px 14px;border-radius:12px;font-weight:900;background:var(--ok);color:#fff;flex:none}
+.bigbtn.ghost{background:var(--line);color:var(--ink)}
+.x{color:var(--muted);font-size:20px;padding:4px 6px;flex:none}
+.empty{text-align:center;color:var(--muted);padding:22px 10px;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:14px;font-weight:800;background:var(--ink);color:var(--bg);width:100%}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.fab{position:fixed;right:max(16px,calc(50% - 244px));bottom:86px;width:58px;height:58px;border-radius:20px;font-size:30px;font-weight:700;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:6}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav .in{max-width:520px;margin:0 auto;display:flex}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;font-size:12px;font-weight:800;color:var(--muted);border-radius:12px;position:relative}
+nav button .e{font-size:22px;filter:grayscale(1);opacity:.6}
+nav button.on{color:var(--ink)}
+nav button.on .e{filter:none;opacity:1}
+nav .dot{position:absolute;top:2px;left:calc(50% + 8px);background:var(--bad);color:#fff;font-size:10.5px;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
+/* horario */
+.franja{display:flex;flex-direction:column;gap:10px}
+.frow{display:flex;gap:8px;align-items:center}
+.frow input[type=time]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px;font-weight:800;font-size:17px;width:112px}
+.frow input[type=text]{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px;min-width:0}
+.days{display:flex;gap:5px}
+.days button{flex:1;aspect-ratio:1;max-width:44px;border-radius:12px;font-weight:900;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.days button.on{background:var(--perro);border-color:var(--perro);color:#fff}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center;font-size:12px}
+.wd b{display:block;font-size:13px}
+.wd .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:6px;min-height:10px}
+.wd .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.wd .dots i.ok{background:var(--ok)}.wd .dots i.bad{background:var(--bad)}.wd .dots i.pen{background:var(--perro);opacity:.45}
+.wd.today{border-color:var(--ink)}
+.wnav{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+.wnav>button{width:40px;height:40px;border-radius:10px;font-size:24px;font-weight:900;background:var(--bg)}
+.wnav div{flex:1;text-align:center;line-height:1.2}
+.wnav small{display:block;color:var(--muted);font-weight:700;font-size:12.5px}
+.wstate{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;color:var(--muted);margin:8px 2px}
+.wstate button{font-size:13px;font-weight:800;color:var(--admin);padding:4px 8px;border-radius:8px;background:var(--admin-bg)}
+.cal{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.day{display:flex;gap:10px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.day.today{border:2px solid var(--perro)}
+.day.past{opacity:.8}
+.day .dn{width:46px;flex:none;text-align:center;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:4px 0}
+.day .dn small{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.day .dn b{font-size:20px;font-weight:900;line-height:1.1}
+.day.today .dn{background:var(--perro);color:#fff}.day.today .dn small{color:#fff}
+.day .ps{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.pill{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 10px;border-radius:10px;background:var(--perro-bg);color:var(--ink);border:1.5px solid transparent;font-size:14px;font-weight:800;line-height:1.2}
+.pill small{font-weight:700;color:var(--muted);font-size:12px}
+.pill.ok{background:var(--otras-bg);border-color:var(--ok)}
+.pill.bad{background:var(--bad-bg);border-color:var(--bad)}
+.pill.now{border-color:var(--perro)}
+.day .add{width:34px;height:34px;border-radius:10px;border:1.5px dashed var(--line);color:var(--muted);font-size:20px;font-weight:800;flex:none;align-self:center}
+.day .none{color:var(--muted);font-size:13.5px;font-weight:700}
+.frow select,.frow input[type=number]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px;font-weight:700}
+.frow input[type=number]{width:74px}
+.durs{display:flex;gap:8px;margin:12px 0}
+.durs button{flex:1;padding:12px 0;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-weight:900}
+.durs button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+details summary{cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.5}}
+.sheet h4{margin:0 0 14px;font-size:20px;font-weight:900}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:800;color:var(--muted)}
+.field input,.field textarea,.field select{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:10px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.info{font-size:14px;color:var(--muted);line-height:1.45}
+.info b{color:var(--ink)}
+.sheet{max-height:92vh;overflow:auto}
+.acts{display:flex;gap:6px;align-items:center;flex:none}
+.bigbtn.stop{background:var(--bad)}
+.mini{min-width:40px;height:40px;border-radius:12px;background:var(--perro-bg);font-size:17px;font-weight:900;padding:0 8px}
+.mini.ok{background:var(--otras-bg);color:var(--ok)}
+.mini.warn{background:var(--bad-bg);color:var(--bad)}
+.item.curso{border:2px solid var(--perro)}
+.tag.cur{background:var(--perro);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.kpi .v{font-size:26px;font-weight:900;line-height:1.1}
+.kpi .l{font-size:13px;font-weight:800;color:var(--muted)}
+.kpi .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding:8px 4px 0;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 0 0;position:relative}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.bars .b i{display:block;background:var(--ok);border-radius:4px 4px 0 0;min-height:2px}
+.bars .b.bad i{background:var(--bad)}
+.bars .b.pen i{background:var(--line)}
+.bars .b .req{position:absolute;left:-1px;right:-1px;border-top:2px dashed var(--ink);opacity:.35}
+.barl{display:flex;gap:3px;padding:4px 4px 8px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;font-size:10.5px;color:var(--muted);font-weight:700}
+.barl span{flex:1;text-align:center;overflow:hidden}
+.reg{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.reg .t{font-weight:800}
+.reg .m{font-size:13px;color:var(--muted)}
+.reg .ph{width:46px;height:46px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:20px;overflow:hidden;border:1px solid var(--line)}
+.reg .ph img{width:100%;height:100%;object-fit:cover}
+.reg .ph.no{background:var(--bad-bg);color:var(--bad);font-size:12px;font-weight:900}
+.dayh{font-size:13px;font-weight:900;color:var(--muted);margin:14px 2px 6px;text-transform:capitalize}
+.fotobig{width:100%;border-radius:14px;display:block;background:var(--bg);min-height:120px}
+.mdrow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mdrow label{flex:1;display:flex;align-items:center;gap:10px;font-weight:800;text-transform:capitalize}
+.mdrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--perro)}
+.mdrow input[type=time]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px;font-weight:800}
+.mdrow input[type=time]:disabled{opacity:.35}
+.hsum{display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+.hsum b{font-weight:900}
+.notif{display:flex;gap:12px;align-items:center}
+.notif .e{font-size:28px}
+.notif .tx{flex:1;font-size:14.5px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>App Miguel</h1>
+    <span id="roleChip" class="chip user" style="display:none">…</span>
+    <button id="logout" style="display:none;font-weight:800;color:var(--muted);font-size:14px;padding:4px 6px">Salir</button>
+  </header>
+  <div id="seg"></div>
+  <div id="banner"></div>
+  <main id="main"><div class="empty">Cargando…</div></main>
+</div>
+<button class="fab" id="fab" style="display:none" aria-label="Añadir">+</button>
+<nav><div class="in" id="nav"></div></nav>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fotoIn" accept="image/*" capture="environment" hidden>
+<script>
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const parseYmd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const at = (fecha,hora) => { const d = parseYmd(fecha); const [h,m] = (hora||'23:59').split(':').map(Number); d.setHours(h,m,0,0); return d; };
+const lunes = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x; };
+const newId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const DI = ['D','L','M','X','J','V','S'];
+const DLARGO = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESES_L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const ORDEN_DIAS = [1,2,3,4,5,6,0];
+const SEC = {
+  perro:{n:'Perro', e:'🐕', cls:'s-perro', c:'var(--perro)'},
+  clase:{n:'Clase', e:'📚', cls:'s-clase', c:'var(--clase)'},
+  otras:{n:'Otras', e:'✅', cls:'s-otras', c:'var(--otras)'}
+};
+const TIPOS = {manana:{n:'Mañana', e:'🌅'}, mediodia:{n:'Mediodía', e:'☀️'}, otro:{n:'Paseo', e:'🐕'}};
+function fechaBonita(s){
+  const d = parseYmd(s), hoy = ymd(new Date());
+  if (s === hoy) return 'Hoy';
+  if (s === ymd(addDays(new Date(),1))) return 'Mañana';
+  if (s === ymd(addDays(new Date(),-1))) return 'Ayer';
+  return DLARGO[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MESES[d.getMonth()];
+}
+function horaDe(iso){ if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : pad(d.getHours())+':'+pad(d.getMinutes()); }
+const isoDe = (fecha, hhmm) => at(fecha, hhmm).toISOString();
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3000); }
+
+/* ---------- estado ---------- */
+const S = {
+  tareas: [], paseos: {}, semanas: {}, cfg: null, meta: {},
+  isAdmin: false, view: 'usuario', tab: 'hoy', weekOff: 0, rango: 'semana',
+  me: null, loaded: false, slow: false, error: null, avisos: null
+};
+const isAdminView = () => S.isAdmin && S.view === 'admin';
+
+/* ---------- servidor ---------- */
+const API = 'api.php';
+let TOKEN = null;
+async function api(action, body, extra = ''){
+  let r, j = null;
+  try {
+    r = await fetch(API + '?action=' + action + extra, {method: body ? 'POST' : 'GET', cache: 'no-store',
+      headers: {'Content-Type': body instanceof Blob ? (body.type || 'image/jpeg') : 'application/json', 'X-Token': TOKEN || ''},
+      body: body ? (body instanceof Blob ? body : JSON.stringify(body)) : undefined});
+  } catch { const e = new Error('Sin conexión con el servidor'); e.code = 'unavailable'; throw e; }
+  try { j = await r.json(); } catch {}
+  if (!r.ok || !j || j.error){
+    const e = new Error((j && j.error) || ('Error ' + r.status));
+    e.code = r.status === 401 ? 'auth' : r.status === 403 ? 'forbidden' : (r.status >= 500 || !j) ? 'unavailable' : 'invalid';
+    throw e;
+  }
+  return j;
+}
+function aplicar(st){
+  if (!st) return;
+  const filas = o => Object.entries(o || {}).map(([id,v]) => ({id, ...v}));
+  S.tareas = filas(st.tareas);
+  S.paseos = st.paseos || {};
+  S.semanas = st.semanas || {};
+  S.cfg = (st.config && st.config.perro) || {};
+  S.meta = st.meta || {};
+  S.loaded = true; S.slow = false; S.error = null;
+  render();
+}
+async function refrescar(){
+  try { aplicar(await api('state')); }
+  catch(e){ if (e.code === 'auth'){ salir(); return; } S.slow = true; render(); }
+}
+const escribir = ops => api('write', {ops}).then(r => aplicar(r.state));
+const store = {
+  setTarea: (id,v) => escribir([{col:'tareas', id, op:'set', data:v}]),
+  updTarea: (id,v) => escribir([{col:'tareas', id, op:'update', data:v}]),
+  delTarea: id => escribir([{col:'tareas', id, op:'delete'}]),
+  mergePaseo: (id,v) => escribir([{col:'paseos', id, op:'merge', data:v}]),
+  delPaseo: id => escribir([{col:'paseos', id, op:'delete'}]),
+  setConfig: v => escribir([{col:'config', id:'perro', op:'set', data:v}]),
+  setSemana: (k,v) => escribir([{col:'semanas', id:k, op:'set', data:v}]),
+  delSemana: k => escribir([{col:'semanas', id:k, op:'delete'}])
+};
+async function guardar(fn, okMsg){
+  try { await fn(); if (okMsg) toast(okMsg); return true; }
+  catch(e){
+    if (e.code === 'auth'){ salir(); return false; }
+    toast(e.code === 'unavailable' ? 'Sin conexión con el servidor. Inténtalo de nuevo.' : e.message || 'No se pudo guardar.');
+    return false;
+  }
+}
+
+/* ---------- acceso: PIN, huella y sesión ---------- */
+const K_TOKEN = 'app-miguel-token', K_HUELLA = 'app-miguel-huella';
+const ls = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k,v) => { try { localStorage.setItem(k, v); } catch {} },
+  del: k => { try { localStorage.removeItem(k); } catch {} }
+};
+const ss = {
+  get: k => { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set: (k,v) => { try { sessionStorage.setItem(k, v); } catch {} },
+  del: k => { try { sessionStorage.removeItem(k); } catch {} }
+};
+function huellaLocal(){ try { return JSON.parse(ls.get(K_HUELLA) || 'null'); } catch { return null; } }
+/* Con huella activada, la sesión solo dura mientras la app está abierta. */
+function guardarToken(t, rol){
+  TOKEN = t;
+  if (rol === 'admin' && huellaLocal()){ ss.set(K_TOKEN, t); ls.del(K_TOKEN); } else { ls.set(K_TOKEN, t); ss.del(K_TOKEN); }
+}
+function borrarToken(){ TOKEN = null; ls.del(K_TOKEN); ss.del(K_TOKEN); }
+const u8AB64u = buf => { const b = new Uint8Array(buf); let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+async function huellaDisponible(){
+  try { return !!(window.PublicKeyCredential && window.isSecureContext && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
+  catch { return false; }
+}
+
+function salir(){
+  if (TOKEN) api('logout', {}).catch(() => {});
+  borrarToken(); location.reload();
+}
+function limpiarPantalla(){
+  $('#nav').innerHTML = ''; $('#seg').innerHTML = ''; $('#banner').innerHTML = ''; $('#fab').style.display = 'none';
+  $('#roleChip').style.display = 'none'; $('#logout').style.display = 'none';
+}
+function pantallaLogin(msg, soloAdmin){
+  limpiarPantalla();
+  const hl = huellaLocal();
+  $('#main').innerHTML = `<div style="text-align:center;padding:40px 0 10px;font-size:64px">${soloAdmin ? '🔑' : '🐕📚✅'}</div>
+    <h2 style="text-align:center">${soloAdmin ? 'Administrador' : 'Hola'}</h2><p class="sub" style="text-align:center">Escribe ${soloAdmin ? 'el PIN de administrador' : 'tu PIN para entrar'}</p>
+    <form id="fLogin" class="card">
+      <div class="field"><label>PIN</label><input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required autofocus style="font-size:22px;text-align:center;letter-spacing:.3em"></div>
+      ${msg ? `<p style="color:var(--bad);font-weight:800;margin:0 0 12px;text-align:center">${esc(msg)}</p>` : ''}
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+    ${hl ? `<button class="btn sec" style="margin-top:12px" data-act="huella_entrar">👆 Entrar con huella</button>` : ''}
+    ${soloAdmin ? `<button class="btn sec" style="margin-top:12px" data-act="volver">← Volver a Miguel</button>` : ''}`;
+}
+function pantallaHuella(msg){
+  limpiarPantalla();
+  const hl = huellaLocal();
+  $('#main').innerHTML = `<div style="text-align:center;padding:50px 0 6px;font-size:72px">🔒</div>
+    <h2 style="text-align:center">Administrador</h2>
+    <p class="sub" style="text-align:center">Usa tu huella (o tu cara) para entrar</p>
+    ${msg ? `<p style="color:var(--bad);font-weight:800;text-align:center">${esc(msg)}</p>` : ''}
+    <button class="btn" style="padding:18px;font-size:18px" data-act="huella_entrar">👆 Entrar con huella</button>
+    <button class="btn sec" style="margin-top:10px" data-act="usar_pin">Usar el PIN</button>
+    <button class="btn sec" style="margin-top:10px" data-act="miguel">🐕 Entrar como Miguel</button>`;
+}
+async function login(pin){
+  try {
+    const r = await api('login', {pin, corta: !!huellaLocal()});
+    guardarToken(r.token, r.role);
+    arrancar(r.role);
+    ofrecerHuella();
+  } catch(e){
+    pantallaLogin(e.code === 'auth' ? 'PIN incorrecto' : 'No se puede conectar con el servidor', ADMIN_PEDIDO);
+  }
+}
+/* Miguel entra directamente, sin PIN (si PIN_USUARIO está vacío en config.php). */
+let ADMIN_PEDIDO = false;
+async function entrarComoMiguel(){
+  try {
+    const r = await api('login', {miguel: true});
+    guardarToken(r.token, r.role);
+    arrancar(r.role);
+  } catch(e){
+    pantallaLogin(e.code === 'auth' ? '' : 'No se puede conectar con el servidor');
+  }
+}
+function pedirAdmin(){ ADMIN_PEDIDO = true; if (huellaLocal()) pantallaHuella(); else pantallaLogin('', true); }
+let entrando = false;
+async function entrarHuella(){
+  const hl = huellaLocal(); if (!hl || entrando) return;
+  entrando = true;
+  try {
+    const o = await api('huella_reto', {});
+    const cred = await navigator.credentials.get({publicKey: {
+      challenge: b64uAU8(o.challenge), rpId: o.rpId, timeout: 60000, userVerification: 'required',
+      allowCredentials: [{type: 'public-key', id: b64uAU8(hl.id), transports: ['internal', 'hybrid']}]
+    }});
+    const r = await api('huella_entrar', {
+      id: hl.id,
+      clientDataJSON: u8AB64u(cred.response.clientDataJSON),
+      authenticatorData: u8AB64u(cred.response.authenticatorData),
+      signature: u8AB64u(cred.response.signature)
+    });
+    guardarToken(r.token, r.role);
+    arrancar(r.role);
+  } catch(e){
+    if (e.code === 'auth' && /registrad/.test(e.message)){ ls.del(K_HUELLA); pantallaLogin('La huella ya no es válida (¿se cambió el PIN?). Entra con el PIN y vuelve a activarla.', true); }
+    else if (e.name === 'NotAllowedError' || e.name === 'AbortError') pantallaHuella('No se ha reconocido. Inténtalo otra vez.');
+    else pantallaHuella(e.message && e.code ? e.message : 'No se pudo usar la huella');
+  } finally { entrando = false; }
+}
+async function ofrecerHuella(){
+  if (S.me !== 'admin' || huellaLocal() || ls.get('app-miguel-huella-no') || !(await huellaDisponible())) return;
+  openSheet(`<h4>👆 ¿Entrar con huella?</h4>
+    <p class="info">La próxima vez podrás entrar como administrador con tu huella (o con la cara en iPhone) en vez de escribir el PIN. El modo administrador se bloqueará cada vez que cierres la app.</p>
+    <div class="row" style="margin-top:14px"><button class="btn sec" data-act="huella_no">Ahora no</button><button class="btn" data-act="huella_on">Activar</button></div>`);
+}
+async function activarHuella(){
+  try {
+    const o = await api('huella_alta_reto', {});
+    const cred = await navigator.credentials.create({publicKey: {
+      challenge: b64uAU8(o.challenge),
+      rp: {name: 'App Miguel', id: o.rpId},
+      user: {id: b64uAU8(o.userId), name: o.userName, displayName: o.userName},
+      pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}],
+      authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'},
+      attestation: 'none', timeout: 60000
+    }});
+    const res = cred.response;
+    if (typeof res.getPublicKey !== 'function' || !res.getPublicKey()){ toast('Este móvil no permite activar la huella en la app. Actualiza el sistema.'); return; }
+    const id = u8AB64u(cred.rawId);
+    await api('huella_alta', {id, clientDataJSON: u8AB64u(res.clientDataJSON), publicKey: u8AB64u(res.getPublicKey()), alg: res.getPublicKeyAlgorithm()});
+    ls.set(K_HUELLA, JSON.stringify({id, rol: S.me}));
+    guardarToken(TOKEN, S.me);              // pasa la sesión a "solo mientras esté abierta"
+    toast('👆 Huella activada en este móvil');
+    render();
+  } catch(e){
+    toast(e.name === 'NotAllowedError' ? 'Se canceló la activación' : e.name === 'InvalidStateError' ? 'Este móvil ya tenía la huella registrada' : (e.message || 'No se pudo activar la huella'));
+  }
+}
+async function desactivarHuella(){
+  const hl = huellaLocal(); if (!hl) return;
+  try { await api('huella_baja', {id: hl.id}); } catch {}
+  ls.del(K_HUELLA); ls.del('app-miguel-huella-no');
+  guardarToken(TOKEN, S.me);
+  toast('Huella desactivada en este móvil'); render();
+}
+let HUELLA_OK = false;
+function tarjetaHuella(){
+  if (!isAdminView()) return '';
+  const hl = huellaLocal();
+  let h = '<h3>Acceso con huella</h3><div class="card notif"><span class="e">👆</span><div class="tx">';
+  if (!HUELLA_OK) h += 'Este dispositivo no tiene lector de huella o cara disponible para la web.';
+  else if (hl) h += `<b>Activado en este móvil.</b> La app pide la huella cada vez que se abre.`;
+  else h += 'Entra como administrador con tu huella (o la cara en iPhone) en vez del PIN.';
+  h += '</div>';
+  if (HUELLA_OK) h += hl ? `<button class="bigbtn ghost" data-act="huella_off">Quitar</button>` : `<button class="bigbtn" data-act="huella_on">Activar</button>`;
+  h += '</div>';
+  if (isAdminView() && S.meta.huellas) h += `<div class="info" style="margin-top:6px">${S.meta.huellas} huella${S.meta.huellas>1?'s':''} registrada${S.meta.huellas>1?'s':''} en total. <a href="#" data-act="huellas_borrar" style="color:var(--bad);font-weight:800">Quitar todas</a></div>`;
+  return h;
+}
+
+function arrancar(role){
+  S.isAdmin = role === 'admin'; S.me = role; S.view = S.isAdmin ? 'admin' : 'usuario';
+  $('#roleChip').style.display = ''; $('#logout').style.display = '';
+  $('#logout').textContent = role === 'usuario' ? '🔑 Admin' : 'Salir';
+  ADMIN_PEDIDO = false;
+  render(); refrescar(); revisarAvisos();
+  huellaDisponible().then(v => { HUELLA_OK = v; if (S.loaded) render(); });
+  if (!arrancar.hecho){
+    arrancar.hecho = true;
+    setInterval(() => { if (TOKEN && !document.hidden && !$('#scrim').classList.contains('on')) refrescar(); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (TOKEN && !document.hidden){ refrescar(); revisarAvisos(); } });
+  }
+}
+async function init(){
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  ls.del('app-miguel-pin');   // versión anterior
+  const t = ss.get(K_TOKEN) || (huellaLocal() ? null : ls.get(K_TOKEN));
+  if (t){
+    TOKEN = t;
+    try { const st = await api('state'); arrancar(st.meta.rol); aplicar(st); return; }
+    catch(e){ if (e.code !== 'auth'){ pantallaLogin('No se puede conectar con el servidor'); return; } borrarToken(); }
+  }
+  entrarComoMiguel();
+}
+
+/* ---------- avisos (notificaciones) ---------- */
+function b64uAU8(s){ const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instalada = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+async function revisarAvisos(){
+  let st;
+  if (!window.isSecureContext) st = 'https';
+  else if (esIOS() && !instalada()) st = 'instalar';
+  else if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) st = 'nosoporta';
+  else if (Notification.permission === 'denied') st = 'denegado';
+  else {
+    st = 'inactivo';
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub && Notification.permission === 'granted'){ st = 'activo'; api('subscribe', {sub: sub.toJSON()}).catch(() => {}); }
+    } catch {}
+  }
+  if (S.avisos !== st){ S.avisos = st; if (S.loaded) render(); }
+}
+async function activarAvisos(){
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted'){ toast('No se han permitido las notificaciones'); revisarAvisos(); return; }
+    if (!S.meta.vapid){ toast('El servidor no tiene las claves de avisos (revisa OpenSSL).'); return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64uAU8(S.meta.vapid)});
+    await api('subscribe', {sub: sub.toJSON()});
+    toast('🔔 Avisos activados');
+  } catch(e){ toast('No se pudieron activar los avisos'); }
+  revisarAvisos();
+}
+function tarjetaAvisos(){
+  if (isAdminView()){
+    const n = S.meta.subsUsuario || 0;
+    return `<div class="card notif"><span class="e">🔔</span><div class="tx">${n ? `<b>${n}</b> móvil${n>1?'es':''} de Miguel con avisos activados.` : 'Miguel aún no ha activado los avisos en su móvil.'} Se avisa ${S.meta.avisoMin || 10} min antes de cada paseo.</div>
+      ${n ? `<button class="bigbtn ghost" data-act="testpush">Probar</button>` : ''}</div>`;
+  }
+  const t = {
+    activo: null,
+    inactivo: `Activa los avisos y te avisaremos <b>${S.meta.avisoMin || 10} min antes</b> de cada paseo. <div style="margin-top:8px"><button class="btn" data-act="avisos" style="background:var(--perro);color:#fff">Activar avisos</button></div>`,
+    instalar: 'Para recibir avisos en el iPhone, primero añade la app a la pantalla de inicio (botón <b>Compartir</b> → <b>Añadir a pantalla de inicio</b>) y ábrela desde ese icono.',
+    denegado: 'Las notificaciones están bloqueadas. Actívalas en los ajustes del móvil para esta app o web.',
+    nosoporta: 'Este navegador no admite avisos. Prueba con Chrome (Android) o instalando la app en el iPhone.',
+    https: 'Los avisos solo funcionan si la web se abre con <b>https://</b>.'
+  }[S.avisos];
+  return t ? `<div class="card notif" style="border-color:var(--perro)"><span class="e">🔔</span><div class="tx">${t}</div></div>` : '';
+}
+
+/* ---------- planificación de paseos ---------- */
+const etiqueta = p => p.hora;
+function planPlantilla(lun){
+  const c = S.cfg || {}, m = c.manana, md = c.mediodia, out = [];
+  for (let i=0;i<7;i++){
+    const d = addDays(lun,i), f = ymd(d), dow = d.getDay();
+    if (m && m.hora && (m.dias||[]).includes(dow)) out.push({fecha:f, hora:m.hora, tipo:'manana', duracion:+m.duracion||30, nota:''});
+    const hm = md && md.horas && md.horas[dow];
+    if (hm) out.push({fecha:f, hora:hm, tipo:'mediodia', duracion:+md.duracion||30, nota:''});
+  }
+  return out;
+}
+function planSemana(lun){
+  const s = S.semanas[ymd(lun)];
+  return (s && Array.isArray(s.paseos)) ? {paseos:s.paseos, custom:true} : {paseos:planPlantilla(lun), custom:false};
+}
+function decorar(p){
+  const id = p.fecha + '_' + String(p.hora).replace(':','');
+  const reg = S.paseos[id] || null;
+  return {...p, tipo: TIPOS[p.tipo] ? p.tipo : 'otro', duracion:+p.duracion || 30, id, reg,
+    hecho: !!(reg && reg.fin), enCurso: !!(reg && reg.inicio && !reg.fin), foto: !!(reg && reg.foto)};
+}
+function paseosDelDia(fecha){
+  return planSemana(lunes(parseYmd(fecha))).paseos.filter(p => p.fecha === fecha && p.hora).map(decorar).sort((a,b) => a.hora.localeCompare(b.hora));
+}
+const buscarPaseo = id => paseosDelDia(id.slice(0,10)).find(p => p.id === id);
+function estadoPaseo(p){
+  if (p.hecho) return 'hecho';
+  if (p.enCurso) return 'curso';
+  const now = new Date(), dt = at(p.fecha, p.hora);
+  if (now < new Date(dt - 30*60000)) return 'pendiente';
+  if (now <= new Date(+dt + 90*60000)) return 'ahora';
+  return 'atrasado';
+}
+const necesitaFoto = p => p.tipo === 'mediodia';
+const minsEntre = (a,b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
+
+/* ---------- tareas ---------- */
+function estadoTarea(t){
+  if (t.hecho) return 'hecho';
+  const hoy = ymd(new Date());
+  if (t.fecha < hoy) return 'atrasado';
+  if (t.fecha === hoy) return 'hoy';
+  return 'proxima';
+}
+const tareasDe = tipo => S.tareas.filter(t => t.tipo === tipo);
+function pendientesHoy(){
+  const hoy = ymd(new Date());
+  const perro = paseosDelDia(hoy).filter(p => !p.hecho && estadoPaseo(p) !== 'pendiente').length;
+  const f = tipo => tareasDe(tipo).filter(t => !t.hecho && t.fecha <= hoy).length;
+  return {perro, clase:f('clase'), otras:f('otras')};
+}
+
+/* ---------- acciones de paseo ---------- */
+async function empezar(id){
+  const p = buscarPaseo(id); if (!p) return;
+  await guardar(() => store.mergePaseo(id, {fecha:p.fecha, hora:p.hora, tipo:p.tipo, minimo:p.duracion, inicio:new Date().toISOString(), por:S.me}), '▶ Paseo empezado. ¡A pasear! 🐕');
+}
+async function terminar(id){
+  const p = buscarPaseo(id); if (!p || !p.reg) return;
+  const fin = new Date().toISOString(), dur = Math.max(1, minsEntre(p.reg.inicio, fin));
+  const ok = await guardar(() => store.mergePaseo(id, {fin, duracion:dur, hecho:true, minimo:p.duracion, porFin:S.me}));
+  if (!ok) return;
+  if (dur < p.duracion) toast(`Paseo guardado: ${dur} min (faltan ${p.duracion - dur} para el mínimo)`);
+  else toast(necesitaFoto(p) && !p.foto ? '¡Hecho! Ahora haz la foto 📷' : `¡Paseo hecho! ${dur} min 🐕`);
+}
+function abrirRegistro(id){
+  const p = buscarPaseo(id); if (!p) return;
+  const r = p.reg || {}, T = TIPOS[p.tipo];
+  const puedeBorrar = (r.inicio || r.foto) && (isAdminView() || p.fecha >= ymd(addDays(new Date(),-1)));
+  openSheet(`<h4>${T.e} Paseo de ${T.n.toLowerCase()} · ${fechaBonita(p.fecha)} ${esc(p.hora)}</h4>
+    <p class="info" style="margin-top:-8px">Mínimo ${p.duracion} min${necesitaFoto(p) ? ' · con foto 📷' : ''}</p>
+    <form id="fReg" data-id="${esc(id)}">
+      <div class="two">
+        <div class="field"><label>Hora de inicio</label><input type="time" name="ini" value="${horaDe(r.inicio)}" required></div>
+        <div class="field"><label>Hora de fin</label><input type="time" name="fin" value="${horaDe(r.fin)}"></div>
+      </div>
+      ${necesitaFoto(p) ? `<div class="field"><label>Foto del paseo</label>
+        ${p.foto ? `<img class="fotobig" data-foto="${esc(id)}" alt="Foto del paseo">` : '<div class="info" style="padding:6px 0">Todavía no hay foto.</div>'}
+        <button type="button" class="btn sec" data-act="foto" data-id="${esc(id)}" style="margin-top:8px">📷 ${p.foto ? 'Cambiar foto' : 'Hacer foto'}</button>
+        ${p.foto && isAdminView() ? `<button type="button" class="btn sec" data-act="fotodel" data-id="${esc(id)}" style="margin-top:8px;color:var(--bad)">🗑 Borrar solo la foto</button>` : ''}</div>` : ''}
+      <div class="row">${puedeBorrar ? `<button type="button" class="btn sec" style="color:var(--bad)" data-act="delreg" data-id="${esc(id)}">Borrar</button>` : `<button type="button" class="btn sec" data-act="close">Cancelar</button>`}
+        <button class="btn" type="submit">Guardar</button></div>
+    </form>`);
+  cargarFotos($('#sheet'));
+}
+async function submitRegistro(form){
+  const id = form.dataset.id, p = buscarPaseo(id); if (!p) return;
+  const ini = form.querySelector('[name=ini]').value, fin = form.querySelector('[name=fin]').value;
+  if (!ini) return;
+  if (fin && fin <= ini){ toast('La hora de fin debe ser posterior a la de inicio'); return; }
+  const v = {fecha:p.fecha, hora:p.hora, tipo:p.tipo, minimo:p.duracion, inicio:isoDe(p.fecha, ini), manual:true, por:S.me};
+  if (fin){ v.fin = isoDe(p.fecha, fin); v.duracion = minsEntre(v.inicio, v.fin); v.hecho = true; }
+  else { v.fin = null; v.duracion = null; v.hecho = false; }
+  closeSheet();
+  await guardar(() => store.mergePaseo(id, v), 'Paseo guardado');
+}
+
+/* ---------- borrar registros ---------- */
+function confirmarBorrado(id){
+  const p = buscarPaseo(id) || {fecha:id.slice(0,10), hora:id.slice(11,13)+':'+id.slice(13), tipo:'otro'};
+  const r = S.paseos[id] || {};
+  const T = TIPOS[p.tipo] || TIPOS.otro;
+  openSheet(`<h4>🗑 ¿Borrar este registro?</h4>
+    <p class="info"><b>${T.n} ${esc(p.hora)}</b> · ${fechaBonita(p.fecha)}${r.inicio ? `<br>Inicio ${horaDe(r.inicio)}${r.fin ? ' · Fin ' + horaDe(r.fin) + ' · ' + r.duracion + ' min' : ''}` : ''}${r.foto ? '<br>📷 También se borrará la foto.' : ''}</p>
+    <p class="info">El paseo seguirá en el calendario, pero como <b>no hecho</b>. No se puede deshacer.</p>
+    <div class="row" style="margin-top:14px"><button class="btn sec" data-act="close">Cancelar</button><button class="btn" style="background:var(--bad);color:#fff" data-act="delok" data-id="${esc(id)}">Borrar</button></div>`);
+}
+function idsPeriodo(){ return datosPanel().filas.filter(p => p.reg).map(p => p.id); }
+function confirmarBorradoPeriodo(){
+  const ids = idsPeriodo(), [a,b] = rangoPanel();
+  const fotos = ids.filter(id => S.paseos[id] && S.paseos[id].foto).length;
+  openSheet(`<h4>🗑 Borrar ${ids.length} registro${ids.length>1?'s':''}</h4>
+    <p class="info">Del <b>${a.getDate()} ${MESES[a.getMonth()]}</b> al <b>${b.getDate()} ${MESES[b.getMonth()]}</b>: se borrarán las horas de inicio y fin${fotos ? ` y <b>${fotos} foto${fotos>1?'s':''}</b>` : ''}. Los paseos seguirán en el calendario como no hechos.</p>
+    <p class="info" style="color:var(--bad);font-weight:800">No se puede deshacer. Si quieres conservar una copia, descarga antes el Excel (CSV).</p>
+    <div class="row" style="margin-top:14px"><button class="btn sec" data-act="close">Cancelar</button><button class="btn" style="background:var(--bad);color:#fff" data-act="delperiodook">Borrar todo</button></div>`);
+}
+async function borrarPeriodo(){
+  const ids = idsPeriodo(); closeSheet();
+  if (!ids.length) return;
+  toast('Borrando…');
+  try {
+    for (let i = 0; i < ids.length; i += 50)
+      await escribir(ids.slice(i, i + 50).map(id => ({col:'paseos', id, op:'delete'})));
+    toast(`${ids.length} registro${ids.length>1?'s':''} borrado${ids.length>1?'s':''}`);
+  } catch(e){ toast(e.message || 'No se pudo borrar'); refrescar(); }
+}
+
+/* ---------- fotos ---------- */
+const fotoCache = {};
+async function urlFoto(id){
+  const r = S.paseos[id];
+  const key = id + '|' + (r && r.fotoEn || '');
+  if (fotoCache[key]) return fotoCache[key];
+  const res = await fetch(API + '?action=foto&id=' + encodeURIComponent(id), {headers:{'X-Token':TOKEN||''}});
+  if (!res.ok) throw new Error('foto');
+  return (fotoCache[key] = URL.createObjectURL(await res.blob()));
+}
+function cargarFotos(root){
+  root.querySelectorAll('img[data-foto]').forEach(img => {
+    urlFoto(img.dataset.foto).then(u => { img.src = u; }).catch(() => { img.alt = 'No se pudo cargar la foto'; });
+  });
+}
+async function comprimir(file){
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation:'from-image'}); }
+  catch {
+    bmp = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(file); });
+  }
+  const max = 1280, w = bmp.width, h = bmp.height, k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w*k); c.height = Math.round(h*k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(ok => c.toBlob(b => ok(b), 'image/jpeg', 0.8));
+}
+let fotoPara = null;
+function pedirFoto(id){ fotoPara = id; const i = $('#fotoIn'); i.value = ''; i.click(); }
+async function subirFoto(file){
+  const id = fotoPara; if (!id || !file) return;
+  const p = buscarPaseo(id);
+  toast('Subiendo foto…');
+  try {
+    const blob = await comprimir(file);
+    const r = await api('foto', blob, '&id=' + encodeURIComponent(id) + '&tipo=' + (p ? p.tipo : 'mediodia'));
+    closeSheet(); aplicar(r.state); toast('📷 Foto guardada');
+  } catch(e){ toast(e.code === 'auth' ? 'Sesión caducada' : (e.message || 'No se pudo subir la foto')); }
+}
+function verFoto(id){
+  const p = buscarPaseo(id) || {fecha:id.slice(0,10), hora:id.slice(11,13)+':'+id.slice(13)};
+  openSheet(`<h4>📷 ${fechaBonita(p.fecha)} · ${esc(p.hora)}</h4><img class="fotobig" data-foto="${esc(id)}" alt="Foto del paseo">
+    <div class="row" style="margin-top:12px"><button class="btn sec" data-act="close">Cerrar</button>${!isAdminView() && p.fecha === ymd(new Date()) ? `<button class="btn" data-act="foto" data-id="${esc(id)}">Cambiar</button>` : ''}</div>`);
+  cargarFotos($('#sheet'));
+}
+
+/* ---------- planificación (admin) ---------- */
+async function guardarSemana(k, arr){
+  arr.sort((a,b) => a.fecha.localeCompare(b.fecha) || a.hora.localeCompare(b.hora));
+  await guardar(() => store.setSemana(k, {paseos:arr, actualizado:new Date().toISOString()}), 'Semana guardada');
+}
+function abrirPlan(k, idx, fecha){
+  const lun = parseYmd(k), arr = planSemana(lun).paseos;
+  const p = idx >= 0 ? arr[idx] : {fecha, hora:'14:30', tipo:'mediodia', duracion:30, nota:''};
+  openSheet(`<h4>🐕 ${idx>=0 ? 'Cambiar paseo' : 'Añadir paseo'}</h4>
+    <form id="fPlan" data-k="${k}" data-i="${idx}">
+      <div class="two">
+        <div class="field"><label>Día</label><input type="date" name="fecha" required value="${esc(p.fecha)}" min="${k}" max="${ymd(addDays(lun,6))}"></div>
+        <div class="field"><label>Tipo</label><select name="tipo">${Object.entries(TIPOS).map(([v,t]) => `<option value="${v}" ${p.tipo===v?'selected':''}>${t.e} ${t.n}${v==='mediodia'?' (foto)':''}</option>`).join('')}</select></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>Hora</label><input type="time" name="hora" required value="${esc(p.hora)}"></div>
+        <div class="field"><label>Duración mínima (min)</label><input type="number" name="duracion" min="5" max="240" step="5" required value="${+p.duracion||30}"></div>
+      </div>
+      <div class="field"><label>Nota (opcional)</label><input name="nota" maxlength="100" value="${esc(p.nota||'')}"></div>
+      <div class="row">${idx>=0 ? `<button type="button" class="btn sec" style="color:var(--bad)" data-act="plandel" data-k="${k}" data-i="${idx}">Quitar</button>` : `<button type="button" class="btn sec" data-act="close">Cancelar</button>`}<button class="btn" type="submit">Guardar</button></div>
+    </form>`);
+}
+async function submitPlan(form){
+  const k = form.dataset.k, idx = +form.dataset.i, fd = new FormData(form);
+  const obj = {fecha:fd.get('fecha'), hora:fd.get('hora'), tipo:fd.get('tipo'), duracion:Math.max(5, +fd.get('duracion')||30), nota:(fd.get('nota')||'').trim()};
+  if (!obj.fecha || !obj.hora) return;
+  const arr = planSemana(parseYmd(k)).paseos.map(p => ({...p}));
+  if (idx >= 0) arr[idx] = obj; else arr.push(obj);
+  closeSheet(); await guardarSemana(k, arr);
+}
+function abrirHorario(){
+  const c = S.cfg || {};
+  const m = c.manana || {dias:[1,2,3,4,5], hora:'09:30', duracion:30};
+  const md = c.mediodia || {horas:{}, duracion:30};
+  openSheet(`<h4>⚙️ Horario de paseos</h4>
+    <p class="info" style="margin-top:-8px">Se aplica a todas las semanas que no hayas cambiado a mano.</p>
+    <form id="fHorario">
+      <h3 style="margin-top:6px">🌅 Paseo de mañana</h3>
+      <div class="days" id="hDias">${ORDEN_DIAS.map(d => `<button type="button" data-act="tgl" data-d="${d}" class="${(m.dias||[]).includes(d)?'on':''}" aria-label="${DLARGO[d]}">${DI[d]}</button>`).join('')}</div>
+      <div class="two" style="margin-top:10px">
+        <div class="field"><label>Hora</label><input type="time" name="mhora" value="${esc(m.hora||'09:30')}" required></div>
+        <div class="field"><label>Duración mínima (min)</label><input type="number" name="mdur" min="5" max="240" step="5" value="${+m.duracion||30}"></div>
+      </div>
+      <h3>☀️ Paseo de mediodía (con foto)</h3>
+      <p class="info" style="margin:0 0 4px">Marca los días que toca y la hora de cada uno.</p>
+      ${ORDEN_DIAS.map(d => { const h = md.horas && md.horas[d]; return `<div class="mdrow"><label><input type="checkbox" name="mdon${d}" data-act="mdtgl" data-d="${d}" ${h?'checked':''}> ${DLARGO[d]}</label><input type="time" name="mdh${d}" value="${esc(h||'14:30')}" ${h?'':'disabled'}></div>`; }).join('')}
+      <div class="field" style="margin-top:12px"><label>Duración mínima mediodía (min)</label><input type="number" name="mddur" min="5" max="240" step="5" value="${+md.duracion||30}"></div>
+      <div class="row"><button type="button" class="btn sec" data-act="close">Cancelar</button><button class="btn" type="submit">Guardar horario</button></div>
+    </form>`);
+}
+async function submitHorario(form){
+  const dias = [...form.querySelectorAll('#hDias button.on')].map(b => +b.dataset.d).sort();
+  const horas = {};
+  ORDEN_DIAS.forEach(d => { if (form.querySelector(`[name=mdon${d}]`).checked){ const v = form.querySelector(`[name=mdh${d}]`).value; if (v) horas[d] = v; } });
+  const cfg = {
+    manana: {dias, hora: form.querySelector('[name=mhora]').value || '09:30', duracion: Math.max(5, +form.querySelector('[name=mdur]').value || 30)},
+    mediodia: {horas, duracion: Math.max(5, +form.querySelector('[name=mddur]').value || 30)},
+    actualizado: new Date().toISOString()
+  };
+  closeSheet();
+  await guardar(() => store.setConfig(cfg), 'Horario guardado');
+}
+
+/* ---------- tareas: formulario ---------- */
+function abrirNueva(tipo){
+  const hoy = ymd(new Date());
+  const ph = {clase:'Ej.: Deberes de mates, examen de inglés…', otras:'Ej.: Recoger la habitación'};
+  openSheet(`<h4>${SEC[tipo].e} ${tipo==='clase' ? 'Nueva tarea de clase' : 'Nueva tarea'}</h4>
+    <form id="fNueva" data-tipo="${tipo}">
+      <div class="field"><label>Qué hay que hacer</label><input name="titulo" required maxlength="120" placeholder="${ph[tipo]}"></div>
+      <div class="two">
+        <div class="field"><label>${tipo==='clase'?'Fecha de entrega':'Fecha'}</label><input type="date" name="fecha" required value="${hoy}"></div>
+        <div class="field"><label>Hora (opcional)</label><input type="time" name="hora"></div>
+      </div>
+      <div class="field"><label>Nota (opcional)</label><input name="nota" maxlength="200"></div>
+      <div class="row"><button type="button" class="btn sec" data-act="close">Cancelar</button><button class="btn" type="submit">Guardar</button></div>
+    </form>`);
+}
+async function submitNueva(form){
+  const fd = new FormData(form), titulo = (fd.get('titulo')||'').trim(); if (!titulo) return;
+  const v = {tipo:form.dataset.tipo, titulo, fecha:fd.get('fecha'), hora:fd.get('hora')||'', nota:(fd.get('nota')||'').trim(), hecho:false, creadoPor:S.me, creado:new Date().toISOString()};
+  closeSheet(); await guardar(() => store.setTarea(newId(), v), 'Guardado');
+}
+async function toggleTarea(id){
+  const t = S.tareas.find(x => x.id === id); if (!t) return;
+  const v = t.hecho ? {hecho:false, hechoPor:null, hechoEn:null} : {hecho:true, hechoPor:S.me, hechoEn:new Date().toISOString()};
+  await guardar(() => store.updTarea(id, v), v.hecho ? '¡Hecho! 🎉' : 'Marcada como pendiente');
+}
+function borrarTarea(id){
+  const t = S.tareas.find(x => x.id === id); if (!t) return;
+  openSheet(`<h4>¿Borrar “${esc(t.titulo)}”?</h4><p class="info">Esta acción no se puede deshacer.</p>
+    <div class="row" style="margin-top:14px"><button class="btn sec" data-act="close">Cancelar</button><button class="btn" style="background:var(--bad);color:#fff" data-act="confirmDel" data-id="${esc(id)}">Borrar</button></div>`);
+}
+const quien = id => !id ? '' : id === S.me ? 'ti' : ({admin:'el administrador', usuario:'Miguel'})[id] || '';
+
+/* ---------- render ---------- */
+function renderChrome(){
+  const chip = $('#roleChip');
+  if (isAdminView()){ chip.textContent = 'Administrador'; chip.className = 'chip'; }
+  else { chip.textContent = 'Miguel'; chip.className = 'chip user'; }
+  $('#seg').innerHTML = S.isAdmin ? `<div class="seg"><button data-act="view" data-v="admin" class="${S.view==='admin'?'on':''}">⚙️ Administrador</button><button data-act="view" data-v="usuario" class="${S.view==='usuario'?'on':''}">👦 Vista de Miguel</button></div>` : '';
+}
+function renderNav(){
+  const p = pendientesHoy();
+  const tabs = [['hoy','🏠','Hoy',0],['perro','🐕','Perro',p.perro],['clase','📚','Clase',p.clase],['otras','✅','Otras',p.otras],['panel','📊','Panel',0]];
+  $('#nav').innerHTML = tabs.map(([k,e,n,c]) => `<button data-act="tab" data-t="${k}" class="${S.tab===k?'on':''}"><span class="e">${e}</span>${n}${c ? `<span class="dot">${c}</span>`:''}</button>`).join('');
+  const fab = $('#fab'), canAdd = S.tab === 'clase' || S.tab === 'otras';
+  fab.style.display = canAdd ? 'block' : 'none';
+  if (canAdd){ fab.style.background = SEC[S.tab].c; fab.dataset.tipo = S.tab; }
+}
+function renderBanner(){
+  $('#banner').innerHTML = S.slow ? `<div class="banner">No hay conexión con el servidor. Los datos pueden no estar al día.</div>` : '';
+}
+function render(){
+  if (!S.me) return;
+  renderChrome(); renderNav(); renderBanner();
+  const m = $('#main');
+  if (!S.loaded){ m.innerHTML = `<div class="empty">Cargando…</div>`; return; }
+  m.innerHTML = ({hoy:vHoy, perro:vPerro, clase:() => vTareas('clase'), otras:() => vTareas('otras'), panel:vPanel}[S.tab])();
+  cargarFotos(m);
+}
+function bloque(titulo, items, html){ return items.length ? `<h3>${titulo} <span class="n">${items.length}</span></h3><div class="list">${items.map(html).join('')}</div>` : ''; }
+
+function itemPaseo(p, opts = {}){
+  const st = estadoPaseo(p), T = TIPOS[p.tipo], r = p.reg || {};
+  const hoy = ymd(new Date()), ayer = ymd(addDays(new Date(),-1));
+  const puede = !opts.readonly && (p.fecha === hoy || (p.fecha === ayer) || (isAdminView() && p.fecha < hoy));
+  const tag = st==='ahora' ? '<span class="tag now">Toca ahora</span>' : st==='atrasado' ? '<span class="tag late">Sin hacer</span>' : st==='curso' ? '<span class="tag cur">En curso</span>' : '';
+  let meta;
+  if (p.hecho){
+    const corto = r.duracion != null && r.duracion < p.duracion;
+    meta = `${horaDe(r.inicio)} – ${horaDe(r.fin)} · <b>${r.duracion} min</b>${corto ? ' <span class="tag late">Corto</span>' : ''}`;
+  } else if (p.enCurso) meta = `Empezó a las ${horaDe(r.inicio)} · ${minsEntre(r.inicio, new Date())} min`;
+  else meta = `Mínimo ${p.duracion} min` + (p.nota ? ' · ' + esc(p.nota) : '');
+  if (necesitaFoto(p)) meta += p.foto ? ' · 📷 ✓' : (p.hecho || p.enCurso ? ' · <span class="tag late">Falta foto</span>' : ' · con foto 📷');
+  let acts = '';
+  if (puede){
+    if (necesitaFoto(p) && (p.enCurso || p.hecho || st === 'ahora' || st === 'atrasado'))
+      acts += `<button class="mini ${p.foto ? 'ok' : (p.hecho ? 'warn' : '')}" data-act="${p.foto ? 'verfoto' : 'foto'}" data-id="${esc(p.id)}" aria-label="Foto">📷</button>`;
+    if (p.enCurso) acts += `<button class="bigbtn stop" data-act="fin" data-id="${esc(p.id)}">■ Terminar</button>`;
+    else if (p.hecho) acts += `<button class="check on" data-act="reg" data-id="${esc(p.id)}" aria-label="Ver o cambiar">✓</button>`;
+    else acts += `<button class="mini" data-act="reg" data-id="${esc(p.id)}" aria-label="Apuntar a mano">✎</button><button class="bigbtn" data-act="ini" data-id="${esc(p.id)}">▶ Empezar</button>`;
+  }
+  return `<div class="item ${p.hecho?'done':''} ${st==='atrasado'?'late':''} ${p.enCurso?'curso':''}">
+    <div class="ic" style="background:var(--perro-bg)">${T.e}</div>
+    <div class="tx"><div class="t" style="${p.hecho?'text-decoration:none;opacity:1':''}">${opts.fecha ? fechaBonita(p.fecha)+' · ' : ''}${T.n} ${esc(p.hora)} ${tag}</div><div class="m">${meta}</div></div>
+    <div class="acts">${acts}</div></div>`;
+}
+function itemTarea(t){
+  const st = estadoTarea(t);
+  let meta = fechaBonita(t.fecha) + (t.hora ? ' · '+esc(t.hora) : '') + (t.nota ? ' · ' + esc(t.nota) : '');
+  if (t.hecho){ const w = quien(t.hechoPor); meta = `Hecho${t.hechoEn ? ' · '+fechaBonita(ymd(new Date(t.hechoEn))).toLowerCase()+' '+horaDe(t.hechoEn) : ''}${w && isAdminView() ? ' · por '+esc(w) : ''}`; }
+  const puedeBorrar = isAdminView() || t.creadoPor === S.me;
+  return `<div class="item ${t.hecho?'done':''} ${st==='atrasado'?'late':''}">
+    <button class="check ${t.hecho?'on':''}" data-act="tarea" data-id="${esc(t.id)}" aria-label="${t.hecho?'Desmarcar':'Marcar hecho'}">${t.hecho?'✓':''}</button>
+    <div class="tx"><div class="t">${esc(t.titulo)} ${st==='atrasado' ? '<span class="tag late">Atrasada</span>' : ''}</div><div class="m">${meta}</div></div>
+    ${puedeBorrar ? `<button class="x" data-act="del" data-id="${esc(t.id)}" aria-label="Borrar">×</button>` : ''}</div>`;
+}
+
+/* --- HOY --- */
+function vHoy(){
+  const hoy = ymd(new Date()), d = new Date();
+  const paseos = paseosDelDia(hoy);
+  const tareasHoy = S.tareas.filter(t => t.fecha === hoy || (!t.hecho && t.fecha < hoy) || (t.hecho && t.hechoEn && ymd(new Date(t.hechoEn)) === hoy && t.fecha <= hoy));
+  const total = paseos.length + tareasHoy.length, hechas = paseos.filter(p=>p.hecho).length + tareasHoy.filter(t=>t.hecho).length;
+  const pct = total ? Math.round(hechas*100/total) : 0, p = pendientesHoy();
+  const saludo = isAdminView() ? 'Resumen de hoy' : (d.getHours() < 14 ? '¡Buenos días, Miguel!' : d.getHours() < 21 ? '¡Buenas tardes, Miguel!' : '¡Buenas noches, Miguel!');
+  let h = `<h2>${saludo}</h2><p class="sub">${DLARGO[d.getDay()][0].toUpperCase()+DLARGO[d.getDay()].slice(1)}, ${d.getDate()} de ${MESES_L[d.getMonth()]}</p>`;
+  h += tarjetaAvisos();
+  h += `<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${total ? `${hechas} de ${total} hechas hoy` : 'Nada programado hoy'}</b><span style="font-weight:900;font-size:20px">${total ? pct+'%' : ''}</span></div>
+        <div class="progress"><i style="width:${pct}%"></i></div>${total && hechas===total ? '<div style="margin-top:8px;font-weight:800;color:var(--ok)">¡Todo hecho! 🎉</div>' : ''}</div>`;
+  h += `<h3>Pendiente</h3><div class="grid3">${['perro','clase','otras'].map(k => `<button class="stat ${SEC[k].cls}" data-act="tab" data-t="${k}"><span class="e">${SEC[k].e}</span><span class="v">${p[k]}</span><span class="l">${SEC[k].n}</span></button>`).join('')}</div>`;
+  h += bloque('🐕 Paseos de hoy', paseos, x => itemPaseo(x));
+  const orden = (a,b) => (a.hecho - b.hecho) || a.fecha.localeCompare(b.fecha) || (a.hora||'99').localeCompare(b.hora||'99');
+  h += bloque('📚 Clase', tareasHoy.filter(t=>t.tipo==='clase').sort(orden), itemTarea);
+  h += bloque('✅ Otras', tareasHoy.filter(t=>t.tipo==='otras').sort(orden), itemTarea);
+  if (!total) h += `<div class="empty">${isAdminView() ? 'Configura el horario de paseos en la pestaña 🐕 y añade tareas en 📚 y ✅.' : 'No tienes nada para hoy. ¡Disfruta! 😎'}</div>`;
+  h += tarjetaHuella();
+  if (isAdminView()){
+    const url = new URL('instalar/', location.href).href;
+    const txt = encodeURIComponent('📲 Instala App Miguel en tu móvil (paseos del perro, clase y tareas): ' + url);
+    h += `<h3>Instalar en el móvil de Miguel</h3><div class="card info">Mándale este enlace. En Android se instala con un toque; en iPhone verá los pasos. Después solo tiene que pulsar <b>Activar avisos</b>.
+      <div style="font-weight:800;color:var(--ink);margin:10px 0;word-break:break-all">${esc(url)}</div>
+      <div class="row"><a class="btn" style="background:#25d366;color:#fff;text-decoration:none" href="https://wa.me/?text=${txt}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn sec" data-act="copiarurl" data-url="${esc(url)}">Copiar</button></div></div>`;
+  }
+  return h;
+}
+
+/* --- PERRO --- */
+function rango(a, b){ return a.getMonth() === b.getMonth() ? `${a.getDate()} – ${b.getDate()} ${MESES[b.getMonth()]}` : `${a.getDate()} ${MESES[a.getMonth()]} – ${b.getDate()} ${MESES[b.getMonth()]}`; }
+function resumenHorario(){
+  const c = S.cfg || {}, m = c.manana || {}, md = c.mediodia || {};
+  const diasTxt = ds => { const o = ORDEN_DIAS.filter(d => (ds||[]).includes(d)); if (!o.length) return 'ningún día'; if (o.join() === '1,2,3,4,5') return 'de lunes a viernes'; if (o.length === 7) return 'todos los días'; return o.map(d => DLARGO[d]).join(', '); };
+  const mdDias = ORDEN_DIAS.filter(d => md.horas && md.horas[d]);
+  return `<div class="hsum"><div>🌅 <b>Mañana:</b> ${m.hora ? `${diasTxt(m.dias)} a las ${esc(m.hora)} (mín. ${+m.duracion||30} min)` : 'sin paseo'}</div>
+    <div>☀️ <b>Mediodía:</b> ${mdDias.length ? mdDias.map(d => `${DLARGO[d]} ${esc(md.horas[d])}`).join(' · ') + ` (mín. ${+md.duracion||30} min, con foto)` : 'sin paseos'}</div></div>`;
+}
+function vPerro(){
+  const hoy = ymd(new Date()), adm = isAdminView();
+  const lun = addDays(lunes(new Date()), 7*S.weekOff), k = ymd(lun), plan = planSemana(lun);
+  let h = `<h2>🐕 Perro</h2><p class="sub">${adm ? 'Planifica los paseos. Toca un paseo del calendario para cambiarlo.' : 'Empieza y termina cada paseo con los botones.'}</p>`;
+  if (!adm && S.avisos !== 'activo') h += tarjetaAvisos();
+  const ps = paseosDelDia(hoy);
+  h += ps.length ? bloque('Hoy', ps, x => itemPaseo(x)) : `<h3>Hoy</h3><div class="empty">Hoy no toca sacar al perro.</div>`;
+  if (adm) h += `<h3>Horario de paseos</h3><div class="card">${resumenHorario()}<button class="btn" style="margin-top:12px" data-act="horario">⚙️ Generar / cambiar horario</button></div>`;
+
+  const cuando = S.weekOff === 0 ? 'Esta semana' : S.weekOff === 1 ? 'Semana que viene' : S.weekOff === -1 ? 'Semana pasada' : (S.weekOff > 0 ? `Dentro de ${S.weekOff} semanas` : `Hace ${-S.weekOff} semanas`);
+  h += `<h3>Calendario semanal</h3>
+    <div class="wnav"><button data-act="wk" data-d="-1" aria-label="Semana anterior">‹</button>
+      <div><b>${rango(lun, addDays(lun,6))}</b><small>${cuando}${S.weekOff ? ' · <a href="#" data-act="wk" data-d="0" style="color:var(--admin)">ir a hoy</a>' : ''}</small></div>
+      <button data-act="wk" data-d="1" aria-label="Semana siguiente">›</button></div>`;
+  if (adm) h += `<div class="wstate">${plan.custom ? `<span>✏️ Semana cambiada a mano</span><button data-act="wreset" data-k="${k}">Volver al horario</button>` : '<span>📋 Según el horario</span>'}</div>`;
+  h += `<div class="cal">`;
+  for (let i=0;i<7;i++){
+    const d = addDays(lun,i), f = ymd(d);
+    const items = plan.paseos.map((p,idx) => ({p:decorar(p), idx})).filter(x => x.p.fecha === f).sort((a,b) => a.p.hora.localeCompare(b.p.hora));
+    const pills = items.map(({p,idx}) => {
+      const st = estadoPaseo(p), cls = p.hecho ? 'ok' : st === 'atrasado' ? 'bad' : (st === 'ahora' || st === 'curso') ? 'now' : '';
+      const r = p.reg || {};
+      const sub = p.hecho ? `${horaDe(r.inicio)}–${horaDe(r.fin)} · ${r.duracion} min${necesitaFoto(p) ? (p.foto ? ' · 📷✓' : ' · 📷✗') : ''}` : `mín. ${p.duracion} min${necesitaFoto(p) ? ' · 📷' : ''}`;
+      const attrs = adm ? `data-act="planedit" data-k="${k}" data-i="${idx}"` : (f <= hoy && f >= ymd(addDays(new Date(),-1)) ? `data-act="reg" data-id="${esc(p.id)}"` : 'disabled');
+      return `<button class="pill ${cls}" ${attrs}>${p.hecho ? '✓ ' : st === 'atrasado' ? '✗ ' : ''}${TIPOS[p.tipo].e} ${esc(p.hora)}<small>${sub}</small></button>`;
+    }).join('');
+    h += `<div class="day ${f===hoy?'today':''} ${f<hoy?'past':''}"><div class="dn"><small>${DLARGO[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b></div>
+      <div class="ps">${pills || '<span class="none">Sin paseo</span>'}</div>
+      ${adm ? `<button class="add" data-act="planadd" data-k="${k}" data-f="${f}" aria-label="Añadir paseo">+</button>` : ''}</div>`;
+  }
+  h += `</div><div class="legend"><span style="--c:var(--ok)">Hecho</span><span style="--c:var(--bad)">Sin hacer</span><span style="--c:var(--perro)">Pendiente</span></div>`;
+  return h;
+}
+
+/* --- CLASE / OTRAS --- */
+function vTareas(tipo){
+  const s = SEC[tipo], ts = tareasDe(tipo);
+  const orden = (a,b) => a.fecha.localeCompare(b.fecha) || (a.hora||'99').localeCompare(b.hora||'99');
+  const at_ = ts.filter(t => estadoTarea(t)==='atrasado').sort(orden), hoy = ts.filter(t => estadoTarea(t)==='hoy').sort(orden), prox = ts.filter(t => estadoTarea(t)==='proxima').sort(orden);
+  const hechas = ts.filter(t => t.hecho).sort((a,b) => (b.hechoEn||'').localeCompare(a.hechoEn||''));
+  let h = `<h2>${s.e} ${s.n}</h2><p class="sub">${tipo==='clase' ? 'Deberes, trabajos y exámenes.' : 'Tareas de casa y encargos.'}</p>`;
+  h += bloque('Atrasadas', at_, itemTarea) + bloque('Para hoy', hoy, itemTarea) + bloque('Próximas', prox, itemTarea);
+  if (!at_.length && !hoy.length && !prox.length) h += `<div class="empty">No hay nada pendiente. Pulsa <b>+</b> para añadir.</div>`;
+  if (hechas.length) h += `<details><summary><h3>Hechas <span class="n">${hechas.length}</span> ▾</h3></summary><div class="list">${hechas.slice(0,50).map(itemTarea).join('')}</div></details>`;
+  return h;
+}
+
+/* --- PANEL (dashboard) --- */
+function rangoPanel(){
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  let a, b = hoy;
+  if (S.rango === 'semana') a = lunes(hoy);
+  else if (S.rango === 'pasada'){ a = addDays(lunes(hoy),-7); b = addDays(a,6); }
+  else if (S.rango === 'mes') a = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  else a = addDays(hoy,-29);
+  return [a,b];
+}
+function datosPanel(){
+  const [a,b] = rangoPanel(), dias = [];
+  for (let d = new Date(a); d <= b; d = addDays(d,1)) dias.push(ymd(d));
+  const filas = [];
+  dias.forEach(f => paseosDelDia(f).forEach(p => filas.push({...p, st:estadoPaseo(p)})));
+  const cuentan = filas.filter(p => p.hecho || p.st === 'atrasado');      // los que ya deberían estar hechos
+  const hechos = filas.filter(p => p.hecho);
+  const durs = hechos.map(p => +p.reg.duracion).filter(n => n > 0);
+  const retrasos = filas.filter(p => p.reg && p.reg.inicio).map(p => Math.round((new Date(p.reg.inicio) - at(p.fecha, p.hora)) / 60000));
+  const md = filas.filter(p => necesitaFoto(p) && (p.hecho || p.st === 'atrasado'));
+  const desde = dias[0], hasta = dias[dias.length-1];
+  const tar = S.tareas.filter(t => t.hecho && t.hechoEn && ymd(new Date(t.hechoEn)) >= desde && ymd(new Date(t.hechoEn)) <= hasta);
+  return {dias, filas, cuentan, hechos, durs, retrasos, md, tar,
+    cortos: hechos.filter(p => +p.reg.duracion < p.duracion).length,
+    puntuales: retrasos.filter(r => r <= 10).length};
+}
+function vPanel(){
+  const D = datosPanel(), media = a => a.length ? Math.round(a.reduce((x,y)=>x+y,0)/a.length) : null;
+  const pct = D.cuentan.length ? Math.round(D.hechos.length*100/D.cuentan.length) : null;
+  const ret = media(D.retrasos), fotos = D.md.filter(p => p.foto).length;
+  const opts = [['semana','Esta semana'],['pasada','Semana pasada'],['mes','Este mes'],['30','30 días']];
+  let h = `<h2>📊 Panel</h2><p class="sub">Registro de paseos, horas y fotos.</p>
+    <div class="chips">${opts.map(([v,n]) => `<button data-act="rango" data-v="${v}" class="${S.rango===v?'on':''}">${n}</button>`).join('')}</div>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi"><div class="l">Paseos hechos</div><div class="v" style="color:${pct===null?'inherit':pct>=90?'var(--ok)':pct>=70?'var(--perro)':'var(--bad)'}">${pct===null?'—':pct+'%'}</div><div class="s">${D.hechos.length} de ${D.cuentan.length}${D.cortos ? ` · ${D.cortos} corto${D.cortos>1?'s':''}` : ''}</div></div>
+      <div class="kpi"><div class="l">Duración media</div><div class="v">${media(D.durs) ?? '—'}${D.durs.length ? ' <small style="font-size:14px">min</small>' : ''}</div><div class="s">${D.durs.length ? `total ${D.durs.reduce((x,y)=>x+y,0)} min` : 'sin datos'}</div></div>
+      <div class="kpi"><div class="l">Puntualidad</div><div class="v">${ret===null ? '—' : (ret>0?'+':'')+ret+' <small style="font-size:14px">min</small>'}</div><div class="s">${D.retrasos.length ? `${D.puntuales} de ${D.retrasos.length} a tiempo (≤10 min)` : 'sin datos'}</div></div>
+      <div class="kpi"><div class="l">Fotos de mediodía</div><div class="v" style="color:${!D.md.length?'inherit':fotos===D.md.length?'var(--ok)':'var(--bad)'}">${D.md.length ? fotos+'/'+D.md.length : '—'}</div><div class="s">${D.md.length ? (fotos===D.md.length ? 'todas hechas' : `${D.md.length-fotos} sin foto`) : 'sin paseos de mediodía'}</div></div>
+    </div>
+    <div class="kpis" style="margin-top:10px;grid-template-columns:1fr 1fr">
+      <div class="kpi"><div class="l">📚 Clase hechas</div><div class="v">${D.tar.filter(t=>t.tipo==='clase').length}</div></div>
+      <div class="kpi"><div class="l">✅ Otras hechas</div><div class="v">${D.tar.filter(t=>t.tipo==='otras').length}</div></div>
+    </div>`;
+  // barras: minutos paseados por día frente al mínimo
+  const porDia = D.dias.map(f => {
+    const ps = D.filas.filter(p => p.fecha === f);
+    const min = ps.filter(p => p.hecho).reduce((s,p) => s + (+p.reg.duracion||0), 0);
+    const req = ps.reduce((s,p) => s + p.duracion, 0);
+    const falta = ps.some(p => p.st === 'atrasado' || (p.hecho && +p.reg.duracion < p.duracion));
+    const pend = ps.length && ps.every(p => !p.hecho && p.st !== 'atrasado');
+    return {f, min, req, falta, pend, n:ps.length};
+  });
+  const top = Math.max(60, ...porDia.map(x => Math.max(x.min, x.req)));
+  h += `<h3>Minutos de paseo por día</h3><div class="bars">${porDia.map(x => `<div class="b ${x.falta?'bad':x.pend?'pen':''}" title="${fechaBonita(x.f)}: ${x.min} de ${x.req} min">${x.req ? `<span class="req" style="bottom:${x.req*100/top}%"></span>` : ''}<i style="height:${x.min*100/top}%"></i></div>`).join('')}</div>
+    <div class="barl">${porDia.map((x,i) => `<span>${porDia.length <= 7 ? DI[parseYmd(x.f).getDay()] : (i % 5 === 0 ? parseYmd(x.f).getDate() : '')}</span>`).join('')}</div>
+    <div class="legend"><span style="--c:var(--ok)">Completo</span><span style="--c:var(--bad)">Falta algo</span><span style="--c:var(--ink)">– – mínimo</span></div>`;
+  // registro detallado
+  h += `<h3>Registro <span class="n">${D.filas.length}</span></h3>`;
+  if (!D.filas.length) h += `<div class="empty">No hay paseos en este periodo.</div>`;
+  [...D.dias].reverse().forEach(f => {
+    const ps = D.filas.filter(p => p.fecha === f); if (!ps.length) return;
+    const dd = parseYmd(f);
+    h += `<div class="dayh">${DLARGO[dd.getDay()]} ${dd.getDate()} ${MESES[dd.getMonth()]}</div><div class="list">`;
+    ps.forEach(p => {
+      const r = p.reg || {}, T = TIPOS[p.tipo];
+      const estado = p.hecho ? (+r.duracion < p.duracion ? '<span class="tag late">Corto</span>' : '<span class="tag ok">Hecho</span>') : p.st === 'curso' ? '<span class="tag cur">En curso</span>' : p.st === 'atrasado' ? '<span class="tag late">No hecho</span>' : '<span class="tag now">Pendiente</span>';
+      const ph = necesitaFoto(p) ? (p.foto ? `<button class="ph" data-act="verfoto" data-id="${esc(p.id)}"><img data-foto="${esc(p.id)}" alt="Foto"></button>` : `<div class="ph no">SIN<br>FOTO</div>`) : `<div class="ph">${T.e}</div>`;
+      const ret = r.inicio ? Math.round((new Date(r.inicio) - at(p.fecha, p.hora))/60000) : null;
+      h += `<div class="reg">${ph}<div><div class="t">${T.n} · ${esc(p.hora)} ${estado}</div>
+        <div class="m">${r.inicio ? `Inicio ${horaDe(r.inicio)}${ret ? ` (${ret>0?'+':''}${ret} min)` : ''}` : 'Sin empezar'}${r.fin ? ` · Fin ${horaDe(r.fin)} · <b>${r.duracion} min</b>` : ''} · mín. ${p.duracion}${r.manual ? ' · apuntado a mano' : ''}</div></div>
+        ${isAdminView() && p.fecha <= ymd(new Date()) ? `<div class="acts">${p.reg ? `<button class="x" data-act="delask" data-id="${esc(p.id)}" aria-label="Borrar registro" title="Borrar registro">🗑</button>` : ''}<button class="x" data-act="reg" data-id="${esc(p.id)}" aria-label="Editar" title="Editar">✎</button></div>` : '<span></span>'}</div>`;
+    });
+    h += `</div>`;
+  });
+  if (D.filas.length) h += `<div style="margin-top:14px"><button class="btn sec" data-act="csv">⬇️ Descargar en Excel (CSV)</button></div>`;
+  const conReg = D.filas.filter(p => p.reg).length;
+  if (isAdminView() && conReg) h += `<div style="margin-top:10px"><button class="btn sec" style="color:var(--bad)" data-act="delperiodo">🗑 Borrar los ${conReg} registro${conReg>1?'s':''} de este periodo</button></div>`;
+  return h;
+}
+function descargarCSV(){
+  const D = datosPanel(), q = s => '"' + String(s ?? '').replace(/"/g,'""') + '"';
+  const filas = [['Fecha','Tipo','Hora prevista','Inicio','Fin','Duración (min)','Mínimo (min)','Retraso inicio (min)','Foto','Estado']];
+  D.filas.forEach(p => {
+    const r = p.reg || {};
+    filas.push([p.fecha, TIPOS[p.tipo].n, p.hora, horaDe(r.inicio), horaDe(r.fin), r.duracion ?? '', p.duracion,
+      r.inicio ? Math.round((new Date(r.inicio) - at(p.fecha, p.hora))/60000) : '',
+      necesitaFoto(p) ? (p.foto ? 'Sí' : 'No') : '',
+      p.hecho ? (+r.duracion < p.duracion ? 'Corto' : 'Hecho') : p.st === 'atrasado' ? 'No hecho' : p.st === 'curso' ? 'En curso' : 'Pendiente']);
+  });
+  const blob = new Blob(['﻿' + filas.map(f => f.map(q).join(';')).join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `paseos-${D.dias[0]}-a-${D.dias[D.dias.length-1]}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- hoja inferior ---------- */
+function openSheet(html){ $('#sheet').innerHTML = html; $('#scrim').classList.add('on'); }
+function closeSheet(){ $('#scrim').classList.remove('on'); $('#sheet').innerHTML = ''; }
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', async e => {
+  if (e.target.id === 'logout'){ if (S.me === 'usuario') pedirAdmin(); else salir(); return; }
+  if (e.target.id === 'scrim'){ closeSheet(); return; }
+  if (e.target.closest('#fab')){ abrirNueva($('#fab').dataset.tipo); return; }
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id;
+  if (a === 'tab'){ S.tab = b.dataset.t; try { window.scrollTo(0,0); } catch {} render(); }
+  else if (a === 'view'){ S.view = b.dataset.v; render(); }
+  else if (a === 'rango'){ S.rango = b.dataset.v; render(); }
+  else if (a === 'ini') empezar(id);
+  else if (a === 'fin') terminar(id);
+  else if (a === 'reg') abrirRegistro(id);
+  else if (a === 'foto') pedirFoto(id);
+  else if (a === 'verfoto') verFoto(id);
+  else if (a === 'delreg') confirmarBorrado(id);
+  else if (a === 'delask') confirmarBorrado(id);
+  else if (a === 'delok'){ closeSheet(); await guardar(() => store.delPaseo(id), 'Registro borrado'); }
+  else if (a === 'fotodel'){ closeSheet(); try { aplicar((await api('fotoborrar', {id})).state); toast('Foto borrada'); } catch(err){ toast(err.message); } }
+  else if (a === 'delperiodo') confirmarBorradoPeriodo();
+  else if (a === 'delperiodook') borrarPeriodo();
+  else if (a === 'tarea') toggleTarea(id);
+  else if (a === 'del') borrarTarea(id);
+  else if (a === 'confirmDel'){ closeSheet(); await guardar(() => store.delTarea(id), 'Borrada'); }
+  else if (a === 'close') closeSheet();
+  else if (a === 'avisos') activarAvisos();
+  else if (a === 'huella_on'){ closeSheet(); activarHuella(); }
+  else if (a === 'huella_off') desactivarHuella();
+  else if (a === 'huella_no'){ ls.set('app-miguel-huella-no','1'); closeSheet(); }
+  else if (a === 'huella_entrar') entrarHuella();
+  else if (a === 'usar_pin') pantallaLogin('', true);
+  else if (a === 'miguel' || a === 'volver'){ ADMIN_PEDIDO = false; if (TOKEN && S.me) arrancar(S.me); else entrarComoMiguel(); }
+  else if (a === 'huellas_borrar'){ e.preventDefault(); try { await api('huellas_borrar', {}); toast('Huellas quitadas de todos los móviles'); refrescar(); } catch(err){ toast(err.message); } }
+  else if (a === 'testpush'){ try { const r = await api('testpush', {}); toast(r.total ? `Aviso enviado a ${r.enviados} de ${r.total} móviles` : 'No hay móviles con avisos'); } catch(err){ toast(err.message); } }
+  else if (a === 'horario') abrirHorario();
+  else if (a === 'tgl') b.classList.toggle('on');
+  else if (a === 'wk'){ e.preventDefault(); const d = +b.dataset.d; S.weekOff = d === 0 ? 0 : S.weekOff + d; render(); }
+  else if (a === 'planedit') abrirPlan(b.dataset.k, i, null);
+  else if (a === 'planadd') abrirPlan(b.dataset.k, -1, b.dataset.f);
+  else if (a === 'plandel'){ const k = b.dataset.k; const arr = planSemana(parseYmd(k)).paseos.map(p => ({...p})); arr.splice(i,1); closeSheet(); guardarSemana(k, arr); }
+  else if (a === 'wreset'){ const k = b.dataset.k; await guardar(() => store.delSemana(k), 'Semana según el horario'); }
+  else if (a === 'csv') descargarCSV();
+  else if (a === 'copiarurl'){ try { await navigator.clipboard.writeText(b.dataset.url); toast('Enlace copiado'); } catch { toast(b.dataset.url); } }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'fotoIn'){ subirFoto(e.target.files && e.target.files[0]); return; }
+  const b = e.target.closest('[data-act=mdtgl]');
+  if (b){ const t = b.closest('form').querySelector(`[name=mdh${b.dataset.d}]`); t.disabled = !b.checked; }
+});
+document.addEventListener('submit', e => {
+  const f = e.target, fns = {fLogin:null, fNueva:submitNueva, fReg:submitRegistro, fPlan:submitPlan, fHorario:submitHorario};
+  if (!(f.id in fns)) return;
+  e.preventDefault();
+  if (f.id === 'fLogin'){ const v = f.querySelector('[name=pin]').value.trim(); if (v) login(v); return; }
+  fns[f.id](f);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+// refresca contadores ("en curso", "toca ahora") sin escribir nada
+setInterval(() => { if (S.loaded && !$('#scrim').classList.contains('on')) render(); }, 30000);
+
+init();
+</script>
+</body>
+</html>
